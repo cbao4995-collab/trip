@@ -24,6 +24,12 @@ select{font:inherit;color:inherit;background:var(--card);padding:8px;border-radi
 #wall{position:fixed;top:0;left:0;width:100%;height:100lvh;z-index:-1;background:center/cover no-repeat}
 section{background:color-mix(in srgb,var(--card) 82%,transparent)}
 main>h1,main>p,main>button{background:var(--card);border-radius:10px;width:fit-content;padding:4px 10px}
+#wall.blend{height:75lvh;background-position:top;-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
+section{background:color-mix(in srgb,var(--card) 55%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+input,select,button{background:color-mix(in srgb,var(--card) 70%,transparent)}
+.hero{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding-top:0}
+.hero.pic{padding-top:32lvh}
+.hero h1,.hero details{background:color-mix(in srgb,var(--card) 65%,transparent);border-radius:16px;padding:8px}
 </style>
 </head>
 <body>
@@ -46,11 +52,11 @@ const shrink=async(file,max=800,q=.7)=>{const b=await createImageBitmap(file),k=
 const dayLabel=(start,i)=>{const d=new Date(start+'T00:00');d.setDate(d.getDate()+i);return d.toLocaleDateString('zh-TW',{month:'numeric',day:'numeric',weekday:'short'})};
 
 function render(){
-  document.getElementById('wall').style.backgroundSize=look.fit==='cover'?'cover':'contain';
+  const wall=document.getElementById('wall');wall.className=look.fit==='cover'?'':'blend';wall.style.backgroundSize=look.fit==='cover'?'cover':'100% auto';
   document.getElementById('wall').style.backgroundImage=cover?`url("${cover.replace(/["\\\n]/g,'')}")`:'';
   const t=trips[open];
   if(!t){
-    app.innerHTML=`<section class="hero">${cover?'':MASCOT}<h1>${esc(look.title||'我的旅程')}</h1><details><summary>面板設定</summary><p><label>面板圖片 <input type="file" id="cover" accept="image/*"></label></p><p><button data-a="noCover">恢復預設圖片</button></p><p><label>顯示方式 <select id="fit"><option value="">完整顯示（不裁切）</option><option value="cover" ${look.fit==='cover'?'selected':''}>填滿畫面</option></select></label></p><p><label>標題 <input id="title" value="${esc(look.title||'')}" placeholder="我的旅程"></label></p><p><label>顏色 <select id="theme"><option value="">櫻花粉</option>${Object.keys(THEMES).map(n=>`<option ${look.theme===n?'selected':''}>${n}</option>`).join('')}</select></label></p></details></section>`+trips.map((t,i)=>`<section class="row"><span data-a="open" data-i="${i}"><b>${esc(t.name)}</b><br>${esc(t.start)}，${t.days.length} 天</span><button data-a="delTrip" data-i="${i}">刪除</button></section>`).join('')+
+    app.innerHTML=`<section class="hero ${cover?'pic':''}">${cover?'':MASCOT}<h1>${esc(look.title||'我的旅程')}</h1><details><summary>面板設定</summary><p><label>面板圖片 <input type="file" id="cover" accept="image/*"></label></p><p><button data-a="noCover">恢復預設圖片</button></p><p><label>顯示方式 <select id="fit"><option value="">融合（圖片在上方淡出）</option><option value="cover" ${look.fit==='cover'?'selected':''}>填滿畫面</option></select></label></p><p><label>標題 <input id="title" value="${esc(look.title||'')}" placeholder="我的旅程"></label></p><p><label>顏色 <select id="theme"><option value="">櫻花粉</option>${Object.keys(THEMES).map(n=>`<option ${look.theme===n?'selected':''}>${n}</option>`).join('')}</select></label></p></details></section>`+trips.map((t,i)=>`<section class="row"><span data-a="open" data-i="${i}"><b>${esc(t.name)}</b><br>${esc(t.start)}，${t.days.length} 天</span><button data-a="delTrip" data-i="${i}">刪除</button></section>`).join('')+
     `<section><form id="trip"><input name="name" placeholder="旅程名稱" required><input name="start" type="date" required aria-label="出發日"><input name="n" type="number" min="1" max="60" placeholder="天數" required><input name="budget" type="number" min="0" inputmode="decimal" placeholder="預算（可不填）"><button>建立旅程</button></form></section>
     <section><button data-a="export">匯出備份</button> <label>匯入備份 <input type="file" id="file" accept=".json"></label></section>`;
     return;
