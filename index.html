@@ -37,6 +37,7 @@ nav button{flex:1;border:0;padding:12px 0;background:none}
 body{padding-bottom:calc(env(safe-area-inset-bottom) + 80px)}
 textarea{font:inherit;width:100%;box-sizing:border-box;background:var(--card);color:var(--ink);border-radius:8px;margin-top:6px}
 .hero img.badge{width:auto;max-width:150px;max-height:150px;margin:0 auto;border-radius:24px;box-shadow:0 4px 14px #0003}
+.cities{display:flex;flex-wrap:wrap;gap:6px}.cities label{border:1px solid #8886;border-radius:20px;padding:4px 10px}.cities input{width:auto;margin:0 4px 0 0}
 </style>
 </head>
 <body>
@@ -52,14 +53,8 @@ const GEO={
 '日本':{places:['東京','大阪','京都','奈良','神戶','橫濱','箱根','名古屋','金澤','廣島','福岡','熊本','札幌','函館','沖繩','仙台'],
  tax:['2026/11/1 起：結帳先付含稅價，出境時退稅','同店同日未稅滿 5,000 日圓','購買後 90 天內出境','託運行李「之前」先完成海關確認'],
  tel:[['警察','110'],['火警・救護','119'],['東京（關東、東北等）','080-1009-7179'],['東京 備用','080-1009-7436'],['橫濱（神奈川、靜岡）','090-3211-7576'],['大阪（關西、中部、中四國）','090-8794-4568'],['福岡（九州、山口）','090-1922-9740'],['札幌（北海道）','080-1460-2568'],['那霸（沖繩）','080-8056-0122']],
- note:'依你所在地區撥打對應的辦事處。'},
-'韓國':{places:['首爾','釜山','濟州','仁川','大邱'],
- tax:['單筆滿 15,000 韓元（部分店家門檻較高）','購買後 3 個月內出境，商品未使用','即時退稅：單筆未滿 100 萬、累計 500 萬韓元','退稅額超過 75,000 韓元需海關查驗'],
- tel:[['警察','112'],['火警・救護','119'],['駐韓代表部急難（首爾）','010-9080-2761'],['釜山辦事處急難','010-4537-7961']],note:''},
-'泰國':{places:['曼谷','清邁','普吉','芭達雅','清萊'],
- tax:['認明 VAT Refund for Tourists 標誌','同店同日含稅滿 2,000 泰銖，索取 P.P.10 表','購買後 60 天內從國際機場出境','貴重品需在託運前給海關查驗'],
- tel:[['警察','191'],['觀光警察','1155'],['救護','1669'],['駐泰代表處急難','081-666-4006']],note:''}};
-const geoCard=t=>{const g=GEO[t.country];if(!g)return '<section>在「編輯旅程」選擇日本、韓國或泰國，就會顯示退稅和緊急電話。</section>';
+ note:'依你所在地區撥打對應的辦事處。'}};
+const geoCard=t=>{const g=GEO[t.country];
  return `${t.country==='日本'?'<section><a href="https://www.vjw.digital.go.jp/" target="_blank" rel="noopener">Visit Japan Web（入境手續登錄）</a></section>':''}<section><h3>${t.country}退稅</h3><ul>${g.tax.map(x=>`<li>${x}</li>`).join('')}</ul></section><section><h3>緊急聯絡（在當地撥打）</h3>${g.tel.map(([n,v])=>`<div class="row"><span>${n}</span><a href="tel:${v.replace(/-/g,'')}">${v}</a></div>`).join('')}<div class="row"><span>外交部緊急聯絡中心</span><a href="tel:+886800085095">+886-800-085-095</a></div><p><small>${g.note} 代表處急難電話限重大緊急事件。資料查詢日 2026/12/26，出發前請再確認。</small></p></section>`};
 const CATS=['景點','交通','餐飲','住宿','購物','其他'];
 let trips=[],cover='',look={},cur=null,day=0,tab='plan',edit=null,db,canSave=true;
@@ -67,7 +62,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const req=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 const put=(k,v)=>new Promise((ok,no)=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=ok;t.onabort=()=>no(t.error)});
 const save=async()=>{if(!canSave)return;try{await put('data',{trips,cover,look})}catch(e){alert('儲存失敗，請先匯出備份，並確認手機空間')}};
-const fix=list=>list.map(t=>({...t,rate:+t.rate||1,pack:t.pack||[],info:t.info||[],days:t.days.map(d=>d.map(a=>({...a,cost:+a.cost||0,cat:a.cat||'其他'})))}));
+const fix=list=>list.map(t=>({...t,country:'日本',rate:+t.rate||1,pack:t.pack||[],info:t.info||[],days:t.days.map(d=>d.map(a=>({...a,cost:+a.cost||0,cat:a.cat||'其他'})))}));
 async function load(){
   try{
     const o=indexedDB.open('trip-db',1);o.onupgradeneeded=()=>o.result.createObjectStore('kv');db=await req(o);
@@ -83,15 +78,15 @@ const twd=(a,t)=>Math.round(a.foreign?a.cost*t.rate:a.cost);
 const field=(n,label,v,extra='')=>`<label>${label}<input name="${n}" value="${esc(v)}" ${extra}></label>`;
 const btn=(a,text,i='',c='')=>`<button type="button" data-a="${a}" data-i="${i}" class="${c}">${text}</button>`;
 
-function tripForm(t){return `<section><form id="trip">${field('name','旅程名稱',t?.name,'required')}<label>國家<select name="country"><option value="">其他</option>${Object.keys(GEO).map(c=>`<option ${(t?t.country:'日本')===c?'selected':''}>${c}</option>`).join('')}</select></label><label>要去的地方<input name="city" list="cities" value="${esc(t?.city)}" placeholder="可選或自行輸入"></label><datalist id="cities">${(GEO[t?.country]?.places||Object.values(GEO).flatMap(g=>g.places)).map(c=>`<option value="${c}">`).join('')}</datalist>${field('start','出發日',t?.start,'type="date" required')}${field('n','天數',t?.days.length,'type="number" min="1" max="60" required')}${field('budget','預算（台幣）',t?.budget||'','type="number" min="0"')}${field('rate','匯率：1 日圓（外幣）＝多少台幣',t?.rate||1,'type="number" step="any" min="0"')}<button>${t?'儲存旅程':'建立旅程'}</button>${t?btn('cancel','取消'):''}</form></section>`}
-function actForm(a){return `<section><form id="act">${field('title','活動名稱',a.title,'required')}${field('time','時間',a.time,'type="time" required')}<label>分類<select name="cat">${CATS.map(c=>`<option ${a.cat===c?'selected':''}>${c}</option>`).join('')}</select></label>${field('place','地點',a.place)}${field('note','備註',a.note)}${field('cost','費用',a.cost||'','type="number" step="any" min="0"')}<label><input type="checkbox" name="foreign" style="width:auto" ${a.foreign?'checked':''}> 這筆是日圓／外幣</label><label>照片<input type="file" name="photo" accept="image/*"></label>${a.img?'<label><input type="checkbox" name="noimg" style="width:auto"> 移除目前照片</label>':''}<button>儲存</button>${btn('cancel','取消')}</form></section>`}
+function tripForm(t){return `<section><form id="trip">${field('name','旅程名稱',t?.name,'required')}<p>要去的城市（可多選）</p><div class="cities">${GEO['日本'].places.map(c=>`<label><input type="checkbox" name="city" value="${c}" ${(t?.city||'').split('、').includes(c)?'checked':''}>${c}</label>`).join('')}</div>${field('other','其他地點',(t?.city||'').split('、').filter(c=>c&&!GEO['日本'].places.includes(c)).join('、'))}${field('start','出發日',t?.start,'type="date" required')}${field('n','天數',t?.days.length,'type="number" min="1" max="60" required')}${field('budget','預算（台幣）',t?.budget||'','type="number" min="0"')}${field('rate','匯率：1 日圓＝多少台幣',t?.rate||1,'type="number" step="any" min="0"')}<button>${t?'儲存旅程':'建立旅程'}</button>${t?btn('cancel','取消'):''}</form></section>`}
+function actForm(a){return `<section><form id="act">${field('title','活動名稱',a.title,'required')}${field('time','時間',a.time,'type="time" required')}<label>分類<select name="cat">${CATS.map(c=>`<option ${a.cat===c?'selected':''}>${c}</option>`).join('')}</select></label>${field('place','地點',a.place)}${field('note','備註',a.note)}${field('cost','費用',a.cost||'','type="number" step="any" min="0"')}<label><input type="checkbox" name="foreign" style="width:auto" ${a.foreign?'checked':''}> 這筆是日圓</label><label>照片<input type="file" name="photo" accept="image/*"></label>${a.img?'<label><input type="checkbox" name="noimg" style="width:auto"> 移除目前照片</label>':''}<button>儲存</button>${btn('cancel','取消')}</form></section>`}
 
 function plan(t){
-  if(!t)return (edit==='new'?tripForm():btn('new','＋ 新旅程'))+trips.map((t,i)=>`<section class="row"><span data-a="open" data-i="${i}"><b>${esc(t.name)}</b><br>${esc(t.country)} ${esc(t.city)}<br>${esc(t.start)}，${t.days.length} 天</span>${btn('delTrip','刪除',i)}</section>`).join('');
+  if(!t)return (edit==='new'?tripForm():btn('new','＋ 新旅程'))+trips.map((t,i)=>`<section class="row"><span data-a="open" data-i="${i}"><b>${esc(t.name)}</b><br>${esc(t.city)}<br>${esc(t.start)}，${t.days.length} 天</span>${btn('delTrip','刪除',i)}</section>`).join('');
   if(edit==='trip')return tripForm(t);
   if(edit)return actForm(edit.i<0?{foreign:t.country==='日本'}:t.days[day][edit.i]);
   return (t.country==='日本'&&t.rate===1?'<section>請按「編輯旅程」填日圓匯率，花費才會換算成台幣。</section>':'')+`<div class="chips">${t.days.map((_,i)=>btn('day',`第 ${i+1} 天`,i,i===day?'on':'')).join('')}</div><p>${dayLabel(t.start,day)}</p>`+
-  t.days[day].map((a,i)=>`<section><div class="row"><input type="checkbox" data-a="done" data-i="${i}" ${a.done?'checked':''} aria-label="完成"><span class="${a.done?'done':''}">${esc(a.time)} ${esc(a.title)}<br><small>${esc(a.cat)} ${esc(a.place)} ${esc(a.note)} ${a.cost?'NT$'+twd(a,t):''}</small></span></div>${a.img?`<img src="${esc(a.img)}" alt="活動照片">`:''}<div class="row">${a.place?`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([t.country,t.city,a.place].filter(Boolean).join(' '))}" target="_blank" rel="noopener">Google 地圖</a>`:''}<span></span>${btn('edit','編輯',i)}${btn('del','刪除',i)}</div></section>`).join('')+btn('add','＋ 新增活動');
+  t.days[day].map((a,i)=>`<section><div class="row"><input type="checkbox" data-a="done" data-i="${i}" ${a.done?'checked':''} aria-label="完成"><span class="${a.done?'done':''}">${esc(a.time)} ${esc(a.title)}<br><small>${esc(a.cat)} ${esc(a.place)} ${esc(a.note)} ${a.cost?'NT$'+twd(a,t):''}</small></span></div>${a.img?`<img src="${esc(a.img)}" alt="活動照片">`:''}<div class="row">${a.place?`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.place+' 日本')}" target="_blank" rel="noopener">Google 地圖</a>`:''}<span></span>${btn('edit','編輯',i)}${btn('del','刪除',i)}</div></section>`).join('')+btn('add','＋ 新增活動');
 }
 function money(t){
   const all=t.days.flat(),sum=l=>l.reduce((s,a)=>s+twd(a,t),0),total=sum(all);
@@ -144,7 +139,7 @@ app.addEventListener('submit',async e=>{
   if(f.id==='trip'){
     const old=edit==='trip'?t:{days:[],pack:[],info:[]},n=+v.n;
     if(old.days.slice(n).some(d=>d.length)&&!confirm('減少天數會刪除後面幾天的活動，確定？'))return;
-    const next={...old,name:v.name,country:v.country,city:v.city,start:v.start,budget:+v.budget,rate:+v.rate||1,days:Array.from({length:n},(_,i)=>old.days[i]||[])};
+    const next={...old,name:v.name,country:'日本',city:[...new FormData(f).getAll('city'),v.other.trim()].filter(Boolean).join('、'),start:v.start,budget:+v.budget,rate:+v.rate||1,days:Array.from({length:n},(_,i)=>old.days[i]||[])};
     if(edit==='trip')trips[cur]=next;else trips.push(next);
     day=Math.min(day,n-1);
   }else if(f.id==='act'){
