@@ -36,17 +36,31 @@ nav button{flex:1;border:0;padding:12px 0;background:none}
 .chips{display:flex;gap:6px;overflow-x:auto}.chips button{white-space:nowrap}
 body{padding-bottom:calc(env(safe-area-inset-bottom) + 80px)}
 textarea{font:inherit;width:100%;box-sizing:border-box;background:var(--card);color:var(--ink);border-radius:8px;margin-top:6px}
+.hero img.badge{width:auto;max-width:150px;max-height:150px;margin:0 auto;border-radius:24px;box-shadow:0 4px 14px #0003}
 </style>
 </head>
 <body>
 <div id="wall"></div>
 <main id="app"></main>
 <script>
-const MASCOT='<svg viewBox="0 0 120 100" width="110" role="img" aria-label="笑臉行李箱"><path d="M45 28V14h30v14" fill="none" stroke="#7a5c68" stroke-width="6"/><rect x="18" y="26" width="84" height="64" rx="14" fill="#8fd3c8"/><path d="M36 26v64M84 26v64" stroke="#fff" stroke-width="5"/><circle cx="50" cy="55" r="4" fill="#333"/><circle cx="70" cy="55" r="4" fill="#333"/><path d="M50 66q10 10 20 0" fill="none" stroke="#333" stroke-width="3"/></svg>';
+const MASCOT='<svg viewBox="0 0 120 100" width="72" role="img" aria-label="笑臉行李箱"><path d="M45 28V14h30v14" fill="none" stroke="#7a5c68" stroke-width="6"/><rect x="18" y="26" width="84" height="64" rx="14" fill="#8fd3c8"/><path d="M36 26v64M84 26v64" stroke="#fff" stroke-width="5"/><circle cx="50" cy="55" r="4" fill="#333"/><circle cx="70" cy="55" r="4" fill="#333"/><path d="M50 66q10 10 20 0" fill="none" stroke="#333" stroke-width="3"/></svg>';
 const THEMES={'天空藍':['#eef6ff','#fff','#1f3550','#1d66b8'],'抹茶綠':['#f1f7ea','#fff','#2f3d24','#4d7a22'],'薰衣草':['#f5f1fc','#fff','#3b2f55','#7048b8'],'夜晚':['#171a24','#252a38','#eef0f8','#9db4ff']};
 const paint=()=>{for(const [i,k] of ['bg','card','ink','acc'].entries()){const c=THEMES[look.theme];if(c)document.documentElement.style.setProperty('--'+k,c[i]);else document.documentElement.style.removeProperty('--'+k)}};
 
 const app=document.getElementById('app');
+const GEO={
+'日本':{places:['東京','大阪','京都','奈良','神戶','橫濱','箱根','名古屋','金澤','廣島','福岡','熊本','札幌','函館','沖繩','仙台'],
+ tax:['2026/11/1 起：結帳先付含稅價，出境時退稅','同店同日未稅滿 5,000 日圓','購買後 90 天內出境','託運行李「之前」先完成海關確認'],
+ tel:[['警察','110'],['火警・救護','119'],['東京（關東、東北等）','080-1009-7179'],['東京 備用','080-1009-7436'],['橫濱（神奈川、靜岡）','090-3211-7576'],['大阪（關西、中部、中四國）','090-8794-4568'],['福岡（九州、山口）','090-1922-9740'],['札幌（北海道）','080-1460-2568'],['那霸（沖繩）','080-8056-0122']],
+ note:'依你所在地區撥打對應的辦事處。'},
+'韓國':{places:['首爾','釜山','濟州','仁川','大邱'],
+ tax:['單筆滿 15,000 韓元（部分店家門檻較高）','購買後 3 個月內出境，商品未使用','即時退稅：單筆未滿 100 萬、累計 500 萬韓元','退稅額超過 75,000 韓元需海關查驗'],
+ tel:[['警察','112'],['火警・救護','119'],['駐韓代表部急難（首爾）','010-9080-2761'],['釜山辦事處急難','010-4537-7961']],note:''},
+'泰國':{places:['曼谷','清邁','普吉','芭達雅','清萊'],
+ tax:['認明 VAT Refund for Tourists 標誌','同店同日含稅滿 2,000 泰銖，索取 P.P.10 表','購買後 60 天內從國際機場出境','貴重品需在託運前給海關查驗'],
+ tel:[['警察','191'],['觀光警察','1155'],['救護','1669'],['駐泰代表處急難','081-666-4006']],note:''}};
+const geoCard=t=>{const g=GEO[t.country];if(!g)return '<section>在「編輯旅程」選擇日本、韓國或泰國，就會顯示退稅和緊急電話。</section>';
+ return `${t.country==='日本'?'<section><a href="https://www.vjw.digital.go.jp/" target="_blank" rel="noopener">Visit Japan Web（入境手續登錄）</a></section>':''}<section><h3>${t.country}退稅</h3><ul>${g.tax.map(x=>`<li>${x}</li>`).join('')}</ul></section><section><h3>緊急聯絡（在當地撥打）</h3>${g.tel.map(([n,v])=>`<div class="row"><span>${n}</span><a href="tel:${v.replace(/-/g,'')}">${v}</a></div>`).join('')}<div class="row"><span>外交部緊急聯絡中心</span><a href="tel:+886800085095">+886-800-085-095</a></div><p><small>${g.note} 代表處急難電話限重大緊急事件。資料查詢日 2026/12/26，出發前請再確認。</small></p></section>`};
 const CATS=['景點','交通','餐飲','住宿','購物','其他'];
 let trips=[],cover='',look={},cur=null,day=0,tab='plan',edit=null,db,canSave=true;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -69,32 +83,32 @@ const twd=(a,t)=>Math.round(a.foreign?a.cost*t.rate:a.cost);
 const field=(n,label,v,extra='')=>`<label>${label}<input name="${n}" value="${esc(v)}" ${extra}></label>`;
 const btn=(a,text,i='',c='')=>`<button type="button" data-a="${a}" data-i="${i}" class="${c}">${text}</button>`;
 
-function tripForm(t){return `<section><form id="trip">${field('name','旅程名稱',t?.name,'required')}${field('start','出發日',t?.start,'type="date" required')}${field('n','天數',t?.days.length,'type="number" min="1" max="60" required')}${field('budget','預算（台幣）',t?.budget||'','type="number" min="0"')}${field('rate','匯率：1 外幣＝多少台幣',t?.rate||1,'type="number" step="any" min="0"')}<button>${t?'儲存旅程':'建立旅程'}</button>${t?btn('cancel','取消'):''}</form></section>`}
-function actForm(a){return `<section><form id="act">${field('title','活動名稱',a.title,'required')}${field('time','時間',a.time,'type="time" required')}<label>分類<select name="cat">${CATS.map(c=>`<option ${a.cat===c?'selected':''}>${c}</option>`).join('')}</select></label>${field('place','地點',a.place)}${field('note','備註',a.note)}${field('cost','費用',a.cost||'','type="number" step="any" min="0"')}<label><input type="checkbox" name="foreign" style="width:auto" ${a.foreign?'checked':''}> 這筆是外幣</label><label>照片<input type="file" name="photo" accept="image/*"></label>${a.img?'<label><input type="checkbox" name="noimg" style="width:auto"> 移除目前照片</label>':''}<button>儲存</button>${btn('cancel','取消')}</form></section>`}
+function tripForm(t){return `<section><form id="trip">${field('name','旅程名稱',t?.name,'required')}<label>國家<select name="country"><option value="">其他</option>${Object.keys(GEO).map(c=>`<option ${(t?t.country:'日本')===c?'selected':''}>${c}</option>`).join('')}</select></label><label>要去的地方<input name="city" list="cities" value="${esc(t?.city)}" placeholder="可選或自行輸入"></label><datalist id="cities">${(GEO[t?.country]?.places||Object.values(GEO).flatMap(g=>g.places)).map(c=>`<option value="${c}">`).join('')}</datalist>${field('start','出發日',t?.start,'type="date" required')}${field('n','天數',t?.days.length,'type="number" min="1" max="60" required')}${field('budget','預算（台幣）',t?.budget||'','type="number" min="0"')}${field('rate','匯率：1 日圓（外幣）＝多少台幣',t?.rate||1,'type="number" step="any" min="0"')}<button>${t?'儲存旅程':'建立旅程'}</button>${t?btn('cancel','取消'):''}</form></section>`}
+function actForm(a){return `<section><form id="act">${field('title','活動名稱',a.title,'required')}${field('time','時間',a.time,'type="time" required')}<label>分類<select name="cat">${CATS.map(c=>`<option ${a.cat===c?'selected':''}>${c}</option>`).join('')}</select></label>${field('place','地點',a.place)}${field('note','備註',a.note)}${field('cost','費用',a.cost||'','type="number" step="any" min="0"')}<label><input type="checkbox" name="foreign" style="width:auto" ${a.foreign?'checked':''}> 這筆是日圓／外幣</label><label>照片<input type="file" name="photo" accept="image/*"></label>${a.img?'<label><input type="checkbox" name="noimg" style="width:auto"> 移除目前照片</label>':''}<button>儲存</button>${btn('cancel','取消')}</form></section>`}
 
 function plan(t){
-  if(!t)return (edit==='new'?tripForm():btn('new','＋ 新旅程'))+trips.map((t,i)=>`<section class="row"><span data-a="open" data-i="${i}"><b>${esc(t.name)}</b><br>${esc(t.start)}，${t.days.length} 天</span>${btn('delTrip','刪除',i)}</section>`).join('');
+  if(!t)return (edit==='new'?tripForm():btn('new','＋ 新旅程'))+trips.map((t,i)=>`<section class="row"><span data-a="open" data-i="${i}"><b>${esc(t.name)}</b><br>${esc(t.country)} ${esc(t.city)}<br>${esc(t.start)}，${t.days.length} 天</span>${btn('delTrip','刪除',i)}</section>`).join('');
   if(edit==='trip')return tripForm(t);
-  if(edit)return actForm(edit.i<0?{}:t.days[day][edit.i]);
-  return `<div class="chips">${t.days.map((_,i)=>btn('day',`第 ${i+1} 天`,i,i===day?'on':'')).join('')}</div><p>${dayLabel(t.start,day)}</p>`+
-  t.days[day].map((a,i)=>`<section><div class="row"><input type="checkbox" data-a="done" data-i="${i}" ${a.done?'checked':''} aria-label="完成"><span class="${a.done?'done':''}">${esc(a.time)} ${esc(a.title)}<br><small>${esc(a.cat)} ${esc(a.place)} ${esc(a.note)} ${a.cost?'NT$'+twd(a,t):''}</small></span></div>${a.img?`<img src="${esc(a.img)}" alt="活動照片">`:''}<div class="row">${a.place?`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.place)}" target="_blank" rel="noopener">Google 地圖</a>`:''}<span></span>${btn('edit','編輯',i)}${btn('del','刪除',i)}</div></section>`).join('')+btn('add','＋ 新增活動');
+  if(edit)return actForm(edit.i<0?{foreign:t.country==='日本'}:t.days[day][edit.i]);
+  return (t.country==='日本'&&t.rate===1?'<section>請按「編輯旅程」填日圓匯率，花費才會換算成台幣。</section>':'')+`<div class="chips">${t.days.map((_,i)=>btn('day',`第 ${i+1} 天`,i,i===day?'on':'')).join('')}</div><p>${dayLabel(t.start,day)}</p>`+
+  t.days[day].map((a,i)=>`<section><div class="row"><input type="checkbox" data-a="done" data-i="${i}" ${a.done?'checked':''} aria-label="完成"><span class="${a.done?'done':''}">${esc(a.time)} ${esc(a.title)}<br><small>${esc(a.cat)} ${esc(a.place)} ${esc(a.note)} ${a.cost?'NT$'+twd(a,t):''}</small></span></div>${a.img?`<img src="${esc(a.img)}" alt="活動照片">`:''}<div class="row">${a.place?`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([t.country,t.city,a.place].filter(Boolean).join(' '))}" target="_blank" rel="noopener">Google 地圖</a>`:''}<span></span>${btn('edit','編輯',i)}${btn('del','刪除',i)}</div></section>`).join('')+btn('add','＋ 新增活動');
 }
 function money(t){
   const all=t.days.flat(),sum=l=>l.reduce((s,a)=>s+twd(a,t),0),total=sum(all);
   return `<section><h2>NT$${total}</h2>${t.budget?`<progress max="${+t.budget}" value="${total}" style="width:100%"></progress><p>剩餘 NT$${t.budget-total}</p>`:''}</section><section>${CATS.map(c=>`<div class="row"><span>${c}</span>NT$${sum(all.filter(a=>a.cat===c))}</div>`).join('')}</section><section>${t.days.map((d,i)=>`<div class="row"><span>第 ${i+1} 天</span>NT$${sum(d)}</div>`).join('')}</section>`;
 }
 function pack(t){return `<section>${t.pack.map((p,i)=>`<div class="row"><input type="checkbox" data-a="packed" data-i="${i}" ${p.done?'checked':''} aria-label="已打包"><span class="${p.done?'done':''}">${esc(p.text)}</span>${btn('delPack','刪除',i)}</div>`).join('')}<form id="pack">${field('text','新增物品','','required')}<button>加入</button></form></section>${btn('usePack','帶入常用清單')} ${btn('keepPack','存成常用清單')}`}
-function info(t){return t.info.map((n,i)=>`<section><b>${esc(n.title)}</b><p style="white-space:pre-wrap">${esc(n.body)}</p>${btn('editInfo','編輯',i)} ${btn('delInfo','刪除',i)}</section>`).join('')+`<section><form id="info">${field('title','標題（航班、訂房、地址）',edit?.info!=null?t.info[edit.info].title:'','required')}<textarea name="body" rows="4" aria-label="內容">${esc(edit?.info!=null?t.info[edit.info].body:'')}</textarea><button>儲存</button></form></section>`}
-function settings(){return `<section><p><label>面板圖片 <input type="file" id="cover" accept="image/*"></label></p>${btn('noCover','恢復預設圖片')}<p><label>首頁標題 <input id="title" value="${esc(look.title)}"></label></p><p><label>顏色 <select id="theme"><option value="">櫻花粉</option>${Object.keys(THEMES).map(n=>`<option ${look.theme===n?'selected':''}>${n}</option>`).join('')}</select></label></p><p><label>圖片顯示 <select id="fit"><option value="">融合</option><option value="cover" ${look.fit==='cover'?'selected':''}>填滿畫面</option></select></label></p></section><section>${btn('export','匯出備份')}<p><label>匯入備份 <input type="file" id="file" accept=".json"></label></p></section>`}
+function info(t){return geoCard(t)+t.info.map((n,i)=>`<section><b>${esc(n.title)}</b><p style="white-space:pre-wrap">${esc(n.body)}</p>${btn('editInfo','編輯',i)} ${btn('delInfo','刪除',i)}</section>`).join('')+`<section><form id="info">${field('title','標題（航班、訂房、地址）',edit?.info!=null?t.info[edit.info].title:'','required')}<textarea name="body" rows="4" aria-label="內容">${esc(edit?.info!=null?t.info[edit.info].body:'')}</textarea><button>儲存</button></form></section>`}
+function settings(){return `<section><p><label>面板圖片 <input type="file" id="cover" accept="image/*"></label></p>${btn('noCover','恢復預設圖片')}<p><label>首頁標題 <input id="title" value="${esc(look.title)}"></label></p><p><label>顏色 <select id="theme"><option value="">櫻花粉</option>${Object.keys(THEMES).map(n=>`<option ${look.theme===n?'selected':''}>${n}</option>`).join('')}</select></label></p><p><label>圖片顯示 <select id="fit"><option value="">小圖（清晰）</option><option value="blend" ${look.fit==='blend'?'selected':''}>融合背景</option><option value="cover" ${look.fit==='cover'?'selected':''}>填滿畫面</option></select></label></p></section><section>${btn('export','匯出備份')}<p><label>匯入備份 <input type="file" id="file" accept=".json"></label></p></section>`}
 
 function render(){
   paint();
   const wall=document.getElementById('wall');
-  wall.className=look.fit==='cover'?'':'blend';
+  wall.className=look.fit==='blend'?'blend':'';
   wall.style.backgroundSize=look.fit==='cover'?'cover':'100% auto';
-  wall.style.backgroundImage=cover?`url("${cover.replace(/["\\\n]/g,'')}")`:'';
+  wall.style.backgroundImage=cover&&look.fit?`url("${cover.replace(/["\\\n]/g,'')}")`:'';
   const t=trips[cur];
-  const head=`<section class="hero ${cover&&!t?'pic':''}">${!t&&!cover?MASCOT:''}<h1>${esc(t?t.name:look.title||'我的旅程')}</h1>${t?btn('home','所有旅程')+' '+btn('editTrip','編輯旅程'):''}</section>`;
+  const head=`<section class="hero ${cover&&!t&&look.fit?'pic':''}">${!t?(!cover?MASCOT:!look.fit?`<img class="badge" src="${esc(cover)}" alt="面板圖片">`:''):''}<h1>${esc(t?t.name:look.title||'我的旅程')}</h1>${t?btn('home','所有旅程')+' '+btn('editTrip','編輯旅程'):''}</section>`;
   const body=tab==='set'?settings():tab==='plan'?plan(t):t?{money,pack,info}[tab](t):'<section>請先到「行程」選一個旅程</section>';
   app.innerHTML=head+body+'<nav>'+[['plan','行程'],['money','花費'],['pack','清單'],['info','資訊'],['set','設定']].map(([k,n])=>btn('tab',n,k,k===tab?'on':'')).join('')+'</nav>';
 }
@@ -130,7 +144,7 @@ app.addEventListener('submit',async e=>{
   if(f.id==='trip'){
     const old=edit==='trip'?t:{days:[],pack:[],info:[]},n=+v.n;
     if(old.days.slice(n).some(d=>d.length)&&!confirm('減少天數會刪除後面幾天的活動，確定？'))return;
-    const next={...old,name:v.name,start:v.start,budget:+v.budget,rate:+v.rate||1,days:Array.from({length:n},(_,i)=>old.days[i]||[])};
+    const next={...old,name:v.name,country:v.country,city:v.city,start:v.start,budget:+v.budget,rate:+v.rate||1,days:Array.from({length:n},(_,i)=>old.days[i]||[])};
     if(edit==='trip')trips[cur]=next;else trips.push(next);
     day=Math.min(day,n-1);
   }else if(f.id==='act'){
