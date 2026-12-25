@@ -42,14 +42,15 @@ const paint=()=>{for(const k of ['bg','card','ink','acc'])document.documentEleme
 const THEMES={'天空藍':['#eef6ff','#fff','#1f3550','#1d66b8'],'抹茶綠':['#f1f7ea','#fff','#2f3d24','#4d7a22'],'薰衣草':['#f5f1fc','#fff','#3b2f55','#7048b8'],'夜晚':['#171a24','#252a38','#eef0f8','#9db4ff']};
 const saveLook=()=>{try{localStorage.setItem('look',JSON.stringify(look))}catch(e){alert('設定儲存失敗')}paint();render()};
 paint();
-const shrink=async(file,max=800)=>{const b=await createImageBitmap(file),k=Math.min(1,max/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.7)};
+const shrink=async(file,max=800,q=.7)=>{const b=await createImageBitmap(file),k=Math.min(1,max/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return c.toDataURL('image/jpeg',q)};
 const dayLabel=(start,i)=>{const d=new Date(start+'T00:00');d.setDate(d.getDate()+i);return d.toLocaleDateString('zh-TW',{month:'numeric',day:'numeric',weekday:'short'})};
 
 function render(){
+  document.getElementById('wall').style.backgroundSize=look.fit==='cover'?'cover':'contain';
   document.getElementById('wall').style.backgroundImage=cover?`url("${cover.replace(/["\\\n]/g,'')}")`:'';
   const t=trips[open];
   if(!t){
-    app.innerHTML=`<section class="hero">${cover?'':MASCOT}<h1>${esc(look.title||'我的旅程')}</h1><details><summary>面板設定</summary><p><label>面板圖片 <input type="file" id="cover" accept="image/*"></label></p><p><button data-a="noCover">恢復預設圖片</button></p><p><label>標題 <input id="title" value="${esc(look.title||'')}" placeholder="我的旅程"></label></p><p><label>顏色 <select id="theme"><option value="">櫻花粉</option>${Object.keys(THEMES).map(n=>`<option ${look.theme===n?'selected':''}>${n}</option>`).join('')}</select></label></p></details></section>`+trips.map((t,i)=>`<section class="row"><span data-a="open" data-i="${i}"><b>${esc(t.name)}</b><br>${esc(t.start)}，${t.days.length} 天</span><button data-a="delTrip" data-i="${i}">刪除</button></section>`).join('')+
+    app.innerHTML=`<section class="hero">${cover?'':MASCOT}<h1>${esc(look.title||'我的旅程')}</h1><details><summary>面板設定</summary><p><label>面板圖片 <input type="file" id="cover" accept="image/*"></label></p><p><button data-a="noCover">恢復預設圖片</button></p><p><label>顯示方式 <select id="fit"><option value="">完整顯示（不裁切）</option><option value="cover" ${look.fit==='cover'?'selected':''}>填滿畫面</option></select></label></p><p><label>標題 <input id="title" value="${esc(look.title||'')}" placeholder="我的旅程"></label></p><p><label>顏色 <select id="theme"><option value="">櫻花粉</option>${Object.keys(THEMES).map(n=>`<option ${look.theme===n?'selected':''}>${n}</option>`).join('')}</select></label></p></details></section>`+trips.map((t,i)=>`<section class="row"><span data-a="open" data-i="${i}"><b>${esc(t.name)}</b><br>${esc(t.start)}，${t.days.length} 天</span><button data-a="delTrip" data-i="${i}">刪除</button></section>`).join('')+
     `<section><form id="trip"><input name="name" placeholder="旅程名稱" required><input name="start" type="date" required aria-label="出發日"><input name="n" type="number" min="1" max="60" placeholder="天數" required><input name="budget" type="number" min="0" inputmode="decimal" placeholder="預算（可不填）"><button>建立旅程</button></form></section>
     <section><button data-a="export">匯出備份</button> <label>匯入備份 <input type="file" id="file" accept=".json"></label></section>`;
     return;
@@ -81,8 +82,9 @@ app.addEventListener('submit',async e=>{
 });
 app.addEventListener('change',async e=>{
   if(e.target.id==='title'){look.title=e.target.value.trim();saveLook();return}
+  if(e.target.id==='fit'){look.fit=e.target.value;saveLook();return}
   if(e.target.id==='theme'){look.theme=e.target.value;saveLook();return}
-  if(e.target.id==='cover'){const f=e.target.files[0];if(!f)return;try{const u=await shrink(f,1400);localStorage.setItem('cover',u);cover=u;render()}catch(err){alert('封面儲存失敗')}return}
+  if(e.target.id==='cover'){const f=e.target.files[0];if(!f)return;try{const u=await shrink(f,2200,.85);localStorage.setItem('cover',u);cover=u;render()}catch(err){alert('封面儲存失敗')}return}
   if(e.target.id!=='file')return;
   try{
     const data=JSON.parse(await e.target.files[0].text());
