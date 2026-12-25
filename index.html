@@ -62,7 +62,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const req=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 const put=(k,v)=>new Promise((ok,no)=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=ok;t.onabort=()=>no(t.error)});
 const save=async()=>{if(!canSave)return;try{await put('data',{trips,cover,look})}catch(e){alert('儲存失敗，請先匯出備份，並確認手機空間')}};
-const fix=list=>list.map(t=>({...t,country:'日本',rate:+t.rate||1,pack:t.pack||[],info:t.info||[],days:t.days.map(d=>d.map(a=>({...a,cost:+a.cost||0,cat:a.cat||'其他'})))}));
+const fix=list=>list.map(t=>({...t,country:'日本',rate:+t.rate===1?0:+t.rate||0,pack:t.pack||[],info:t.info||[],days:t.days.map(d=>d.map(a=>({...a,cost:+a.cost||0,cat:a.cat||'其他'})))}));
 async function load(){
   try{
     const o=indexedDB.open('trip-db',1);o.onupgradeneeded=()=>o.result.createObjectStore('kv');db=await req(o);
@@ -70,27 +70,38 @@ async function load(){
     if(!d){d={trips:JSON.parse(localStorage.getItem('trips-v1'))||[],cover:localStorage.getItem('cover')||'',look:JSON.parse(localStorage.getItem('look'))||{}};d.trips=fix(d.trips);await put('data',d)}
     trips=fix(d.trips);cover=d.cover;look=d.look;
   }catch(e){canSave=false;alert('讀不到已存資料，本次變更不會儲存')}
-  render();
+  render();updateRate();
 }
+window.addEventListener('online',()=>updateRate());
 const shrink=async(file,max=800,q=.7)=>{const b=await createImageBitmap(file),k=Math.min(1,max/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return c.toDataURL('image/jpeg',q)};
 const dayLabel=(start,i)=>{const d=new Date(start+'T00:00');d.setDate(d.getDate()+i);return d.toLocaleDateString('zh-TW',{month:'numeric',day:'numeric',weekday:'short'})};
-const twd=(a,t)=>Math.round(a.foreign?a.cost*t.rate:a.cost);
+const rateOf=t=>t.rate||look.auto||0;
+const twd=(a,t)=>Math.round(a.foreign?a.cost*rateOf(t):a.cost);
+async function updateRate(){
+  try{
+    const d=await (await fetch('https://open.er-api.com/v6/latest/JPY',{cache:'no-store'})).json();
+    if(d.result!=='success'||!(d.rates.TWD>0))return false;
+    look.auto=d.rates.TWD;look.autoDate=new Date(d.time_last_update_unix*1000).toLocaleDateString('zh-TW');
+    await save();if(!edit)render();return true;
+  }catch(e){return false}
+}
+const rateCard=t=>`<section><p>${rateOf(t)?`1 日圓＝${+rateOf(t).toFixed(4)} 台幣（${t.rate?'自訂':'自動，'+esc(look.autoDate)+' 更新'}）`:'尚未取得匯率，請連網後更新'}</p>${btn('rate','更新匯率')}<p><small><a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a></small></p></section>`;
 const field=(n,label,v,extra='')=>`<label>${label}<input name="${n}" value="${esc(v)}" ${extra}></label>`;
 const btn=(a,text,i='',c='')=>`<button type="button" data-a="${a}" data-i="${i}" class="${c}">${text}</button>`;
 
-function tripForm(t){return `<section><form id="trip">${field('name','旅程名稱',t?.name,'required')}<p>要去的城市（可多選）</p><div class="cities">${GEO['日本'].places.map(c=>`<label><input type="checkbox" name="city" value="${c}" ${(t?.city||'').split('、').includes(c)?'checked':''}>${c}</label>`).join('')}</div>${field('other','其他地點',(t?.city||'').split('、').filter(c=>c&&!GEO['日本'].places.includes(c)).join('、'))}${field('start','出發日',t?.start,'type="date" required')}${field('n','天數',t?.days.length,'type="number" min="1" max="60" required')}${field('budget','預算（台幣）',t?.budget||'','type="number" min="0"')}${field('rate','匯率：1 日圓＝多少台幣',t?.rate||1,'type="number" step="any" min="0"')}<button>${t?'儲存旅程':'建立旅程'}</button>${t?btn('cancel','取消'):''}</form></section>`}
+function tripForm(t){return `<section><form id="trip">${field('name','旅程名稱',t?.name,'required')}<p>要去的城市（可多選）</p><div class="cities">${GEO['日本'].places.map(c=>`<label><input type="checkbox" name="city" value="${c}" ${(t?.city||'').split('、').includes(c)?'checked':''}>${c}</label>`).join('')}</div>${field('other','其他地點',(t?.city||'').split('、').filter(c=>c&&!GEO['日本'].places.includes(c)).join('、'))}${field('start','出發日',t?.start,'type="date" required')}${field('n','天數',t?.days.length,'type="number" min="1" max="60" required')}${field('budget','預算（台幣）',t?.budget||'','type="number" min="0"')}${field('rate','自訂匯率（留空＝自動）',t?.rate||'','type="number" step="any" min="0"')}<button>${t?'儲存旅程':'建立旅程'}</button>${t?btn('cancel','取消'):''}</form></section>`}
 function actForm(a){return `<section><form id="act">${field('title','活動名稱',a.title,'required')}${field('time','時間',a.time,'type="time" required')}<label>分類<select name="cat">${CATS.map(c=>`<option ${a.cat===c?'selected':''}>${c}</option>`).join('')}</select></label>${field('place','地點',a.place)}${field('note','備註',a.note)}${field('cost','費用',a.cost||'','type="number" step="any" min="0"')}<label><input type="checkbox" name="foreign" style="width:auto" ${a.foreign?'checked':''}> 這筆是日圓</label><label>照片<input type="file" name="photo" accept="image/*"></label>${a.img?'<label><input type="checkbox" name="noimg" style="width:auto"> 移除目前照片</label>':''}<button>儲存</button>${btn('cancel','取消')}</form></section>`}
 
 function plan(t){
   if(!t)return (edit==='new'?tripForm():btn('new','＋ 新旅程'))+trips.map((t,i)=>`<section class="row"><span data-a="open" data-i="${i}"><b>${esc(t.name)}</b><br>${esc(t.city)}<br>${esc(t.start)}，${t.days.length} 天</span>${btn('delTrip','刪除',i)}</section>`).join('');
   if(edit==='trip')return tripForm(t);
   if(edit)return actForm(edit.i<0?{foreign:t.country==='日本'}:t.days[day][edit.i]);
-  return (t.country==='日本'&&t.rate===1?'<section>請按「編輯旅程」填日圓匯率，花費才會換算成台幣。</section>':'')+`<div class="chips">${t.days.map((_,i)=>btn('day',`第 ${i+1} 天`,i,i===day?'on':'')).join('')}</div><p>${dayLabel(t.start,day)}</p>`+
-  t.days[day].map((a,i)=>`<section><div class="row"><input type="checkbox" data-a="done" data-i="${i}" ${a.done?'checked':''} aria-label="完成"><span class="${a.done?'done':''}">${esc(a.time)} ${esc(a.title)}<br><small>${esc(a.cat)} ${esc(a.place)} ${esc(a.note)} ${a.cost?'NT$'+twd(a,t):''}</small></span></div>${a.img?`<img src="${esc(a.img)}" alt="活動照片">`:''}<div class="row">${a.place?`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.place+' 日本')}" target="_blank" rel="noopener">Google 地圖</a>`:''}<span></span>${btn('edit','編輯',i)}${btn('del','刪除',i)}</div></section>`).join('')+btn('add','＋ 新增活動');
+  return (!rateOf(t)?'<section>尚未取得匯率，日圓花費暫時顯示為 0。請連網打開一次。</section>':'')+`<div class="chips">${t.days.map((_,i)=>btn('day',`第 ${i+1} 天`,i,i===day?'on':'')).join('')}</div><p>${dayLabel(t.start,day)}</p>`+
+  t.days[day].map((a,i)=>`<section><div class="row"><input type="checkbox" data-a="done" data-i="${i}" ${a.done?'checked':''} aria-label="完成"><span class="${a.done?'done':''}">${esc(a.time)} ${esc(a.title)}<br><small>${esc(a.cat)} ${esc(a.place)} ${esc(a.note)} ${a.cost?(a.foreign?'¥'+a.cost+' ≈ ':'')+'NT$'+twd(a,t):''}</small></span></div>${a.img?`<img src="${esc(a.img)}" alt="活動照片">`:''}<div class="row">${a.place?`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.place+' 日本')}" target="_blank" rel="noopener">Google 地圖</a>`:''}<span></span>${btn('edit','編輯',i)}${btn('del','刪除',i)}</div></section>`).join('')+btn('add','＋ 新增活動');
 }
 function money(t){
   const all=t.days.flat(),sum=l=>l.reduce((s,a)=>s+twd(a,t),0),total=sum(all);
-  return `<section><h2>NT$${total}</h2>${t.budget?`<progress max="${+t.budget}" value="${total}" style="width:100%"></progress><p>剩餘 NT$${t.budget-total}</p>`:''}</section><section>${CATS.map(c=>`<div class="row"><span>${c}</span>NT$${sum(all.filter(a=>a.cat===c))}</div>`).join('')}</section><section>${t.days.map((d,i)=>`<div class="row"><span>第 ${i+1} 天</span>NT$${sum(d)}</div>`).join('')}</section>`;
+  return rateCard(t)+`<section><h2>NT$${total}</h2>${t.budget?`<progress max="${+t.budget}" value="${total}" style="width:100%"></progress><p>剩餘 NT$${t.budget-total}</p>`:''}</section><section>${CATS.map(c=>`<div class="row"><span>${c}</span>NT$${sum(all.filter(a=>a.cat===c))}</div>`).join('')}</section><section>${t.days.map((d,i)=>`<div class="row"><span>第 ${i+1} 天</span>NT$${sum(d)}</div>`).join('')}</section>`;
 }
 function pack(t){return `<section>${t.pack.map((p,i)=>`<div class="row"><input type="checkbox" data-a="packed" data-i="${i}" ${p.done?'checked':''} aria-label="已打包"><span class="${p.done?'done':''}">${esc(p.text)}</span>${btn('delPack','刪除',i)}</div>`).join('')}<form id="pack">${field('text','新增物品','','required')}<button>加入</button></form></section>${btn('usePack','帶入常用清單')} ${btn('keepPack','存成常用清單')}`}
 function info(t){return geoCard(t)+t.info.map((n,i)=>`<section><b>${esc(n.title)}</b><p style="white-space:pre-wrap">${esc(n.body)}</p>${btn('editInfo','編輯',i)} ${btn('delInfo','刪除',i)}</section>`).join('')+`<section><form id="info">${field('title','標題（航班、訂房、地址）',edit?.info!=null?t.info[edit.info].title:'','required')}<textarea name="body" rows="4" aria-label="內容">${esc(edit?.info!=null?t.info[edit.info].body:'')}</textarea><button>儲存</button></form></section>`}
@@ -111,6 +122,7 @@ function render(){
 app.addEventListener('click',async e=>{
   const el=e.target.closest('[data-a]');if(!el)return;
   const a=el.dataset.a,i=+el.dataset.i,t=trips[cur];
+  if(a==='rate'){if(!await updateRate())alert('無法更新匯率，請確認網路');return}
   if(a==='tab'){tab=el.dataset.i;edit=null}
   else if(a==='open'){cur=i;day=0;edit=null}
   else if(a==='home'){cur=null;edit=null;tab='plan'}
@@ -139,7 +151,7 @@ app.addEventListener('submit',async e=>{
   if(f.id==='trip'){
     const old=edit==='trip'?t:{days:[],pack:[],info:[]},n=+v.n;
     if(old.days.slice(n).some(d=>d.length)&&!confirm('減少天數會刪除後面幾天的活動，確定？'))return;
-    const next={...old,name:v.name,country:'日本',city:[...new FormData(f).getAll('city'),v.other.trim()].filter(Boolean).join('、'),start:v.start,budget:+v.budget,rate:+v.rate||1,days:Array.from({length:n},(_,i)=>old.days[i]||[])};
+    const next={...old,name:v.name,country:'日本',city:[...new FormData(f).getAll('city'),v.other.trim()].filter(Boolean).join('、'),start:v.start,budget:+v.budget,rate:+v.rate||0,days:Array.from({length:n},(_,i)=>old.days[i]||[])};
     if(edit==='trip')trips[cur]=next;else trips.push(next);
     day=Math.min(day,n-1);
   }else if(f.id==='act'){
