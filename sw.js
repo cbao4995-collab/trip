@@ -1,4 +1,4 @@
-const C='trip-v2';
+const C='trip-v3';
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html'])))});
 self.addEventListener('fetch',e=>{
   if(new URL(e.request.url).origin!==location.origin)return;
