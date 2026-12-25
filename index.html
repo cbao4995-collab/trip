@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="旅程">
+<title>我的旅程</title>
+<style>
+:root{color-scheme:light dark;--bg:#eef4f3;--card:#fff;--ink:#14302e;--acc:#0b7a75}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1c1b;--card:#1a2c2a;--ink:#e6f1ef;--acc:#4fc3bb}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,sans-serif;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 32px)}
+section{background:var(--card);border-radius:12px;padding:12px;margin:12px 0}
+input,button{font:inherit;color:inherit;background:var(--card);border:1px solid #8886;border-radius:8px;padding:8px;box-sizing:border-box}
+button{color:var(--acc)}
+form input,form button{width:100%;margin-top:6px}
+.row{display:flex;gap:8px;align-items:center;padding:6px 0}
+.row span{flex:1;overflow-wrap:anywhere}
+.done{text-decoration:line-through;opacity:.5}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const KEY='trips-v1', app=document.getElementById('app');
+let trips=[], open=null, canSave=true;
+try{trips=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){canSave=false;alert('讀不到已存資料，本次變更不會儲存')}
+const save=()=>{if(!canSave)return;try{localStorage.setItem(KEY,JSON.stringify(trips))}catch(e){alert('儲存失敗')}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const dayLabel=(start,i)=>{const d=new Date(start+'T00:00');d.setDate(d.getDate()+i);return d.toLocaleDateString('zh-TW',{month:'numeric',day:'numeric',weekday:'short'})};
+
+function render(){
+  const t=trips[open];
+  if(!t){
+    app.innerHTML='<h1>我的旅程</h1>'+trips.map((t,i)=>`<section class="row"><span data-a="open" data-i="${i}"><b>${esc(t.name)}</b><br>${esc(t.start)}，${t.days.length} 天</span><button data-a="delTrip" data-i="${i}">刪除</button></section>`).join('')+
+    `<section><form id="trip"><input name="name" placeholder="旅程名稱" required><input name="start" type="date" required aria-label="出發日"><input name="n" type="number" min="1" max="60" placeholder="天數" required><input name="budget" type="number" min="0" inputmode="decimal" placeholder="預算（可不填）"><button>建立旅程</button></form></section>
+    <section><button data-a="export">匯出備份</button> <label>匯入備份 <input type="file" id="file" accept=".json"></label></section>`;
+    return;
+  }
+  const spent=t.days.flat().reduce((s,a)=>s+a.cost,0);
+  app.innerHTML=`<button data-a="back">返回</button><h1>${esc(t.name)}</h1><p>花費 ${spent}${t.budget?`，剩餘 ${t.budget-spent}`:''}</p>`+
+  t.days.map((list,d)=>`<section><h3>第 ${d+1} 天　${dayLabel(t.start,d)}</h3>${list.map((a,i)=>`<div class="row"><input type="checkbox" data-a="done" data-d="${d}" data-i="${i}" ${a.done?'checked':''} aria-label="完成"><span class="${a.done?'done':''}">${esc(a.time)} ${esc(a.title)}<br><small>${esc(a.place)} ${a.cost||''}</small></span><button data-a="del" data-d="${d}" data-i="${i}">刪除</button></div>`).join('')}
+  <details><summary>新增活動</summary><form data-d="${d}"><input name="title" placeholder="活動名稱" required><input name="time" type="time" aria-label="時間" required><input name="place" placeholder="地點、備註"><input name="cost" type="number" min="0" inputmode="decimal" placeholder="費用"><button>加入</button></form></details></section>`).join('');
+}
+
+app.addEventListener('click',e=>{
+  const el=e.target.closest('[data-a]'); if(!el)return;
+  const {a,i,d}=el.dataset;
+  if(a==='open')open=+i;
+  if(a==='back')open=null;
+  if(a==='delTrip'&&confirm('刪除這個旅程？'))trips.splice(i,1);
+  if(a==='del'&&confirm('刪除這個活動？'))trips[open].days[d].splice(i,1);
+  if(a==='done')trips[open].days[d][i].done=el.checked;
+  if(a==='export'){const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify(trips)],{type:'application/json'}));l.download='trips-backup.json';l.click();return}
+  save();render();
+});
+app.addEventListener('submit',e=>{
+  e.preventDefault();
+  const f=e.target, v=Object.fromEntries(new FormData(f));
+  if(f.id==='trip')trips.push({name:v.name,start:v.start,budget:+v.budget,days:Array.from({length:+v.n},()=>[])});
+  else{const list=trips[open].days[f.dataset.d];list.push({title:v.title,time:v.time,place:v.place,cost:+v.cost,done:false});list.sort((a,b)=>a.time.localeCompare(b.time))}
+  save();render();
+});
+app.addEventListener('change',async e=>{
+  if(e.target.id!=='file')return;
+  try{
+    const data=JSON.parse(await e.target.files[0].text());
+    if(!Array.isArray(data)||!data.every(t=>Array.isArray(t.days)))throw 0;
+    if(confirm('匯入會取代目前資料，確定？')){trips=data;save();render()}
+  }catch(err){alert('備份檔無法讀取')}
+});
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
