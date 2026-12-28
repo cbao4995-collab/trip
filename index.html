@@ -121,14 +121,31 @@ const link=text=>esc(text).replace(/https?:\/\/[^\s<"']+/g,u=>`<a href="${u}" ta
 const ext=(url,text)=>`<a href="${esc(url)}" target="_blank" rel="noopener">${text}</a>`;
 const guess=title=>[['交通',/車站|機場|新幹線|電車|巴士|航班|JR/i],['住宿',/飯店|酒店|旅館|民宿|入住|退房/],['餐飲',/餐|拉麵|壽司|燒肉|咖啡|居酒屋/],['購物',/購物|百貨|商店|藥妝|唐吉|outlet/i],['景點',/城|寺|神社|公園|樂園|塔|館/]].find(([,r])=>r.test(title))?.[0];
 const countdown=t=>{const n=new Date(),today=Date.UTC(n.getFullYear(),n.getMonth(),n.getDate()),i=Math.round((today-Date.parse(t.start))/864e5);return i<0?`距離出發還有 ${-i} 天`:i<t.days.length?`今天是第 ${i+1} 天`:'旅程已結束'};
-const SPOTS={東京:'淺草寺,明治神宮,澀谷十字路口',大阪:'大阪城,道頓堀,黑門市場',京都:'清水寺,伏見稻荷大社,嵐山',奈良:'東大寺,奈良公園,春日大社',神戶:'神戶港,北野異人館街,南京町',橫濱:'港未來,橫濱中華街,紅磚倉庫',箱根:'蘆之湖,大涌谷,箱根神社',名古屋:'名古屋城,熱田神宮,大須商店街',金澤:'兼六園,近江町市場,東茶屋街',廣島:'原爆圓頂館,嚴島神社,和平紀念公園',福岡:'太宰府天滿宮,博多運河城,大濠公園',熊本:'熊本城,水前寺成趣園',札幌:'大通公園,札幌時計台,二條市場',函館:'函館山,函館朝市,五稜郭公園',沖繩:'首里城公園,美麗海水族館,國際通',仙台:'仙台城跡,瑞鳳殿'};
+const SPOTS={
+東京:'淺草寺,明治神宮,澀谷十字路口,東京晴空塔,東京鐵塔,上野公園,築地場外市場,新宿御苑,秋葉原電器街,銀座,表參道,台場海濱公園,阿美橫町商店街,皇居外苑',
+大阪:'大阪城,道頓堀,黑門市場,心齋橋筋商店街,通天閣,梅田藍天大廈,海遊館,阿倍野HARUKAS,日本環球影城,住吉大社,天神橋筋商店街,中之島公園',
+京都:'清水寺,伏見稻荷大社,嵐山,金閣寺,銀閣寺,祇園,八坂神社,二條城,錦市場,渡月橋,三十三間堂,平安神宮,哲學之道',
+奈良:'東大寺,奈良公園,春日大社,興福寺,奈良町,法隆寺,藥師寺,唐招提寺,若草山',
+神戶:'神戶港,北野異人館街,南京町,神戶港塔,有馬溫泉,神戶布引香草園,生田神社,摩耶山,神戶Harborland',
+橫濱:'港未來,橫濱中華街,紅磚倉庫,山下公園,橫濱地標塔,三溪園,元町商店街,大棧橋,合味道紀念館',
+箱根:'蘆之湖,大涌谷,箱根神社,箱根雕刻之森美術館,箱根湯本溫泉,箱根關所,仙石原芒草原,POLA美術館',
+名古屋:'名古屋城,熱田神宮,大須商店街,大須觀音,榮商圈,綠洲21,中部電力未來塔,名古屋港水族館,磁浮鐵道館,豐田產業技術紀念館,德川園,名古屋市科學館,東山動植物園,樂高樂園,柳橋中央市場',
+金澤:'兼六園,近江町市場,東茶屋街,金澤城公園,金澤21世紀美術館,長町武家屋敷,妙立寺,主計町茶屋街,鈴木大拙館',
+廣島:'原爆圓頂館,嚴島神社,和平紀念公園,廣島城,縮景園,廣島本通商店街,彌山,廣島御好燒村',
+福岡:'太宰府天滿宮,博多運河城,大濠公園,福岡塔,櫛田神社,天神地下街,柳橋連合市場,海之中道海濱公園,福岡城跡',
+熊本:'熊本城,水前寺成趣園,下通商店街,櫻之馬場城彩苑,熊本市動植物園,阿蘇山,草千里',
+札幌:'大通公園,札幌時計台,二條市場,北海道廳舊本廳舍,狸小路商店街,薄野,白色戀人公園,藻岩山,北海道大學,莫埃來沼公園',
+函館:'函館山,函館朝市,五稜郭公園,金森紅磚倉庫,八幡坂,元町教會群,湯之川溫泉,五稜郭塔',
+沖繩:'首里城公園,美麗海水族館,國際通,波上宮,美國村,萬座毛,古宇利大橋,第一牧志公設市場,沖繩世界',
+仙台:'仙台城跡,瑞鳳殿,大崎八幡宮,定禪寺通,仙台朝市,松島,秋保溫泉,一番町商店街'};
 const cityOf=a=>{const text=`${a.title} ${a.place}`;return Object.keys(SPOTS).find(c=>SPOTS[c].split(',').some(n=>text.includes(n)))||Object.keys(SPOTS).find(c=>text.includes(c))};
 const picks=t=>{const used=t.days.flat().map(a=>a.title),here=t.days[day].map(cityOf).filter(Boolean).at(-1),cities=here?[here]:(t.city||'').split('、');
- return {here,list:cities.flatMap(c=>(SPOTS[c]?.split(',')||[])).filter(n=>!used.includes(n)).slice(0,6)}};
+ return {here,list:cities.flatMap(c=>(SPOTS[c]?.split(',')||[])).filter(n=>!used.includes(n))}};
 const nextTime=list=>{const last=list.at(-1)?.time;if(!last)return '09:00';const [h,m]=last.split(':').map(Number);return String(Math.min(h+2,23)).padStart(2,'0')+':'+String(m).padStart(2,'0')};
 const recs=t=>{const {here,list}=picks(t),last=t.days[day].filter(a=>a.place).at(-1)?.place;
  const near=last?`<p>「${esc(last)}」附近</p><div class="links">${['餐廳','景點','便利商店','藥妝店'].map(k=>ext('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(last+' 附近 '+k+' 日本'),k)).join('')}</div>`:'';
- const spots=list.length?`<div class="links">${list.map(n=>`<button type="button" data-a="pick" data-n="${n}">＋ ${n}</button>`).join('')}</div>`:'';
+ const chips=l=>`<div class="links">${l.map(n=>`<button type="button" data-a="pick" data-n="${n}">＋ ${n}</button>`).join('')}</div>`;
+ const spots=list.length?chips(list.slice(0,10))+(list.length>10?`<details><summary>看更多（${list.length-10}）</summary>${chips(list.slice(10))}</details>`:''):'';
  return near||spots?`<section><h3>${here?here+'推薦':'推薦景點'}</h3>${spots}${near}</section>`:'<section>在「編輯旅程」勾選城市，就會推薦景點。</section>'};
 const related=(a,t)=>t.info.filter(n=>a.ref?n.title===a.ref:[a.title,a.place].some(k=>k&&k.length>1&&n.title.includes(k)));
 function plan(t){
