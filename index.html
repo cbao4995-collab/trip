@@ -142,6 +142,9 @@ const cityOf=a=>{const text=`${a.title} ${a.place}`;return Object.keys(SPOTS).fi
 const picks=t=>{const used=t.days.flat().map(a=>a.title),here=t.days[day].map(cityOf).filter(Boolean).at(-1),cities=here?[here]:(t.city||'').split('、');
  return {here,list:cities.flatMap(c=>(SPOTS[c]?.split(',')||[])).filter(n=>!used.includes(n))}};
 const nextTime=list=>{const last=list.at(-1)?.time;if(!last)return '09:00';const [h,m]=last.split(':').map(Number);return String(Math.min(h+2,23)).padStart(2,'0')+':'+String(m).padStart(2,'0')};
+const sideRecs=(a,i,t)=>{const c=cityOf(a);if(!c)return '';const used=t.days.flat().map(x=>x.title),l=SPOTS[c].split(',').filter(n=>!used.includes(n));
+ const three=[0,1,2].map(k=>l[(i*3+k)%l.length]).filter((n,k,x)=>n&&x.indexOf(n)===k);
+ return three.length?`<p><small>接著可以去（${c}）</small></p><div class="links">${three.map(n=>`<button type="button" data-a="pick" data-n="${n}" data-after="${esc(a.time)}">＋ ${n}</button>`).join('')}</div>`:''};
 const recs=t=>{const {here,list}=picks(t),last=t.days[day].filter(a=>a.place).at(-1)?.place;
  const near=last?`<p>「${esc(last)}」附近</p><div class="links">${['餐廳','景點','便利商店','藥妝店'].map(k=>ext('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(last+' 附近 '+k+' 日本'),k)).join('')}</div>`:'';
  const chips=l=>`<div class="links">${l.map(n=>`<button type="button" data-a="pick" data-n="${n}">＋ ${n}</button>`).join('')}</div>`;
@@ -153,7 +156,7 @@ function plan(t){
   if(edit==='trip')return tripForm(t);
   if(edit)return actForm(edit.i<0?{foreign:t.country==='日本'}:t.days[day][edit.i]);
   return (!rateOf(t)?'<section>尚未取得匯率，日圓花費暫時顯示為 0。請連網打開一次。</section>':'')+`<div class="chips">${t.days.map((_,i)=>btn('day',`第 ${i+1} 天`,i,i===day?'on':'')).join('')}</div><p><b>${dayLabel(t.start,day)}</b>　<span class="pill">${countdown(t)}</span></p>`+
-  t.days[day].map((a,i)=>`<section class="act ${a.done?'fin':''}"><div class="row"><input type="checkbox" data-a="done" data-i="${i}" ${a.done?'checked':''} aria-label="完成"><span class="${a.done?'done':''}"><b class="time">${esc(a.time)}</b><b>${esc(a.title)}</b><br><small><span class="pill">${esc(a.cat)}</span> ${esc(a.place)} ${link(a.note)} ${a.cost?(a.foreign?'¥'+a.cost+' ≈ ':'')+'NT$'+twd(a,t):''}</small></span></div>${a.img?`<img src="${esc(a.img)}" alt="活動照片">`:''}<div class="links">${a.place?ext('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(a.place+' 日本'),'地圖'):''}${a.place&&i&&t.days[day][i-1].place?ext('https://www.google.com/maps/dir/?api=1&travelmode=transit&origin='+encodeURIComponent(t.days[day][i-1].place+' 日本')+'&destination='+encodeURIComponent(a.place+' 日本'),'從上一站出發'):''}${/^https?:\/\//i.test(a.url||'')?ext(a.url,'網站／訂位'):''}</div>${related(a,t).map(n=>`<details><summary>${esc(n.title)}</summary><p style="white-space:pre-wrap">${link(n.body)}</p></details>`).join('')}${a.cat==='購物'?'<p><small>退稅提醒：帶護照，同店同日未稅滿 5,000 日圓。</small></p>':''}<div class="row"><span></span>${btn('edit','編輯',i)}${btn('del','刪除',i)}</div></section>`).join('')+(t.days[day].length?'':'<section class="empty">這天還沒有安排</section>')+btn('add','＋ 新增活動')+recs(t);
+  t.days[day].map((a,i)=>`<section class="act ${a.done?'fin':''}"><div class="row"><input type="checkbox" data-a="done" data-i="${i}" ${a.done?'checked':''} aria-label="完成"><span class="${a.done?'done':''}"><b class="time">${esc(a.time)}</b><b>${esc(a.title)}</b><br><small><span class="pill">${esc(a.cat)}</span> ${esc(a.place)} ${link(a.note)} ${a.cost?(a.foreign?'¥'+a.cost+' ≈ ':'')+'NT$'+twd(a,t):''}</small></span></div>${a.img?`<img src="${esc(a.img)}" alt="活動照片">`:''}<div class="links">${a.place?ext('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(a.place+' 日本'),'地圖'):''}${a.place&&i&&t.days[day][i-1].place?ext('https://www.google.com/maps/dir/?api=1&travelmode=transit&origin='+encodeURIComponent(t.days[day][i-1].place+' 日本')+'&destination='+encodeURIComponent(a.place+' 日本'),'從上一站出發'):''}${/^https?:\/\//i.test(a.url||'')?ext(a.url,'網站／訂位'):''}</div>${related(a,t).map(n=>`<details><summary>${esc(n.title)}</summary><p style="white-space:pre-wrap">${link(n.body)}</p></details>`).join('')}${a.cat==='購物'?'<p><small>退稅提醒：帶護照，同店同日未稅滿 5,000 日圓。</small></p>':''}${sideRecs(a,i,t)}<div class="row"><span></span>${btn('edit','編輯',i)}${btn('del','刪除',i)}</div></section>`).join('')+(t.days[day].length?'':'<section class="empty">這天還沒有安排</section>')+btn('add','＋ 新增活動')+recs(t);
 }
 function money(t){
   const all=t.days.flat(),sum=l=>l.reduce((s,a)=>s+twd(a,t),0),total=sum(all);
@@ -188,7 +191,7 @@ app.addEventListener('click',async e=>{
   else if(a==='cancel')edit=null;
   else if(a==='day')day=i;
   else if(a==='add')edit={i:-1};
-  else if(a==='pick'){const n=el.dataset.n,list=t.days[day];list.push({title:n,place:n,time:nextTime(list),cat:n.includes('市場')?'餐飲':n.includes('商店街')?'購物':'景點',cost:0,note:'',img:''});list.sort((x,y)=>x.time.localeCompare(y.time))}
+  else if(a==='pick'){const n=el.dataset.n,list=t.days[day];list.push({title:n,place:n,time:nextTime(el.dataset.after?[{time:el.dataset.after}]:list),cat:n.includes('市場')?'餐飲':n.includes('商店街')?'購物':'景點',cost:0,note:'',img:''});list.sort((x,y)=>x.time.localeCompare(y.time))}
   else if(a==='edit')edit={i};
   else if(a==='editInfo')edit={info:i};
   else if(a==='done')t.days[day][i].done=el.checked;
