@@ -122,11 +122,14 @@ const ext=(url,text)=>`<a href="${esc(url)}" target="_blank" rel="noopener">${te
 const guess=title=>[['交通',/車站|機場|新幹線|電車|巴士|航班|JR/i],['住宿',/飯店|酒店|旅館|民宿|入住|退房/],['餐飲',/餐|拉麵|壽司|燒肉|咖啡|居酒屋/],['購物',/購物|百貨|商店|藥妝|唐吉|outlet/i],['景點',/城|寺|神社|公園|樂園|塔|館/]].find(([,r])=>r.test(title))?.[0];
 const countdown=t=>{const n=new Date(),today=Date.UTC(n.getFullYear(),n.getMonth(),n.getDate()),i=Math.round((today-Date.parse(t.start))/864e5);return i<0?`距離出發還有 ${-i} 天`:i<t.days.length?`今天是第 ${i+1} 天`:'旅程已結束'};
 const SPOTS={東京:'淺草寺,明治神宮,澀谷十字路口',大阪:'大阪城,道頓堀,黑門市場',京都:'清水寺,伏見稻荷大社,嵐山',奈良:'東大寺,奈良公園,春日大社',神戶:'神戶港,北野異人館街,南京町',橫濱:'港未來,橫濱中華街,紅磚倉庫',箱根:'蘆之湖,大涌谷,箱根神社',名古屋:'名古屋城,熱田神宮,大須商店街',金澤:'兼六園,近江町市場,東茶屋街',廣島:'原爆圓頂館,嚴島神社,和平紀念公園',福岡:'太宰府天滿宮,博多運河城,大濠公園',熊本:'熊本城,水前寺成趣園',札幌:'大通公園,札幌時計台,二條市場',函館:'函館山,函館朝市,五稜郭公園',沖繩:'首里城公園,美麗海水族館,國際通',仙台:'仙台城跡,瑞鳳殿'};
-const picks=t=>{const used=t.days.flat().map(a=>a.title),prev=(t.days[day].at(-1)?.place||''),all=(t.city||'').split('、').flatMap(c=>(SPOTS[c]?.split(',')||[]).map(n=>({c,n}))).filter(x=>!used.includes(x.n));
- const near=all.find(x=>SPOTS[x.c].split(',').some(n=>prev===n))?.c;
- return all.sort((a,b)=>(b.c===near)-(a.c===near)).slice(0,6)};
+const cityOf=a=>{const text=`${a.title} ${a.place}`;return Object.keys(SPOTS).find(c=>SPOTS[c].split(',').some(n=>text.includes(n)))||Object.keys(SPOTS).find(c=>text.includes(c))};
+const picks=t=>{const used=t.days.flat().map(a=>a.title),here=t.days[day].map(cityOf).filter(Boolean).at(-1),cities=here?[here]:(t.city||'').split('、');
+ return {here,list:cities.flatMap(c=>(SPOTS[c]?.split(',')||[])).filter(n=>!used.includes(n)).slice(0,6)}};
 const nextTime=list=>{const last=list.at(-1)?.time;if(!last)return '09:00';const [h,m]=last.split(':').map(Number);return String(Math.min(h+2,23)).padStart(2,'0')+':'+String(m).padStart(2,'0')};
-const recs=t=>{const p=picks(t);return p.length?`<section><h3>推薦景點</h3><div class="links">${p.map(x=>`<button type="button" data-a="pick" data-n="${x.n}">＋ ${x.n}</button>`).join('')}</div></section>`:(t.city?'':'<section>在「編輯旅程」勾選城市，就會推薦景點。</section>')};
+const recs=t=>{const {here,list}=picks(t),last=t.days[day].filter(a=>a.place).at(-1)?.place;
+ const near=last?`<p>「${esc(last)}」附近</p><div class="links">${['餐廳','景點','便利商店','藥妝店'].map(k=>ext('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(last+' 附近 '+k+' 日本'),k)).join('')}</div>`:'';
+ const spots=list.length?`<div class="links">${list.map(n=>`<button type="button" data-a="pick" data-n="${n}">＋ ${n}</button>`).join('')}</div>`:'';
+ return near||spots?`<section><h3>${here?here+'推薦':'推薦景點'}</h3>${spots}${near}</section>`:'<section>在「編輯旅程」勾選城市，就會推薦景點。</section>'};
 const related=(a,t)=>t.info.filter(n=>a.ref?n.title===a.ref:[a.title,a.place].some(k=>k&&k.length>1&&n.title.includes(k)));
 function plan(t){
   if(!t)return (edit==='new'?tripForm():btn('new','＋ 新旅程'))+trips.map((t,i)=>`<section class="row"><span role="button" tabindex="0" data-a="open" data-i="${i}"><b>${esc(t.name)}</b><br>${esc(t.city)}<br>${esc(t.start)}，${t.days.length} 天</span>${btn('delTrip','刪除',i)}</section>`).join('')+(trips.length||edit?'':'<section class="empty">✈️<br><b>還沒有旅程</b><br>按「＋ 新旅程」開始規劃日本行</section>');
