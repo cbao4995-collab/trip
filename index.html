@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>🐾 伊勢志摩＋名古屋 12天11夜手冊 (2027/1/24-2/4)</title>
+  <style>
+    :root {
+      --hachi-blue: #4a90e2;
+      --hachi-light: #eef6ff;
+      --chiikawa-pink: #f472b6;
+      --chiikawa-bg: #fff5f7;
+      --usagi-yellow: #f59e0b;
+      --usagi-light: #fffbeb;
+      --mint-green: #10b981;
+      --mint-light: #ecfdf5;
+      --danger: #ef4444;
+      --danger-light: #fef2f2;
+      --bg: #fdfaf6;
+      --card: #ffffff;
+      --text: #374151;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(#e0e7ff 1px, transparent 1px), radial-gradient(#fce7f3 1px, #fdfaf6 1px);
+      background-size: 32px 32px;
+      background-position: 0 0, 16px 16px;
+      color: var(--text);
+      margin: 0;
+      padding: 0 0 85px 0;
+      line-height: 1.65;
+    }
+
+    header {
+      background: linear-gradient(135deg, #60a5fa 0%, #93c5fd 50%, #fbcfe8 100%);
+      color: #1e293b;
+      padding: 22px 16px 18px;
+      text-align: center;
+      border-bottom: 3px solid #ffffff;
+      box-shadow: 0 4px 12px rgba(96, 165, 250, 0.18);
+    }
+    .mascot-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .mascot-pill {
+      background: rgba(255, 255, 255, 0.92);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.06);
+    }
+    header h1 {
+      font-size: 1.32rem;
+      margin: 4px 0 6px;
+      color: #1e3a8a;
+      text-shadow: 0 1px 0 rgba(255,255,255,0.8);
+    }
+    header .meta {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #334155;
+      background: rgba(255,255,255,0.75);
+      display: inline-block;
+      padding: 3px 12px;
+      border-radius: 999px;
+    }
+
+    nav.quick-nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 2px solid #fce7f3;
+      display: flex;
+      overflow-x: auto;
+      padding: 9px 10px;
+      gap: 7px;
+      scrollbar-width: none;
+    }
+    nav.quick-nav::-webkit-scrollbar { display: none; }
+    nav.quick-nav a {
+      flex: 0 0 auto;
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #2563eb;
+      background: var(--hachi-light);
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1.5px solid #bfdbfe;
+      white-space: nowrap;
+    }
+    nav.quick-nav a.highlight-day { background: var(--usagi-light); color: #b45309; border-color: #fde68a; }
+    nav.quick-nav a.special { background: var(--chiikawa-bg); color: #db2777; border-color: #fbcfe8; }
+    nav.quick-nav a.alert { background: var(--danger-light); color: var(--danger); border-color: #fecaca; }
+
+    .container { max-width: 820px; margin: 0 auto; padding: 14px; }
+
+    .card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 14px rgba(148, 163, 184, 0.12);
+      border: 2px solid #f1f5f9;
+    }
+    .card.chiikawa-theme { border-color: #fbcfe8; background: linear-gradient(180deg, #ffffff 0%, #fff9fb 100%); }
+    .card.usagi-theme { border-color: #fde68a; background: linear-gradient(180deg, #ffffff 0%, #fffdf5 100%); }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-bottom: 2px dashed #dbeafe;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+    .card-title { font-size: 1.08rem; font-weight: 800; color: #1e3a8a; margin: 0; }
+
+    .hotel-badge {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: var(--mint-light);
+      color: #065f46;
+      border: 1.5px solid #a7f3d0;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      vertical-align: middle;
+      margin: 0 2px;
+    }
+    .tag-train { background: #dbeafe; color: #1d4ed8; }
+    .tag-bus { background: #fef3c7; color: #b45309; }
+    .tag-ship { background: #e0f2fe; color: #0369a1; }
+    .tag-flight { background: #ede9fe; color: #6d28d9; }
+    .tag-food { background: #ffe4e6; color: #be123c; }
+    .tag-book { background: #dc2626; color: #ffffff; }
+
+    .map-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      background: #ecfdf5;
+      color: #047857;
+      border: 1.5px solid #6ee7b7;
+      border-radius: 999px;
+      padding: 1px 9px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-decoration: none;
+      margin-left: 4px;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    ul.timeline { list-style: none; padding: 0; margin: 0; }
+    ul.timeline li {
+      position: relative;
+      padding-left: 15px;
+      margin-bottom: 12px;
+      border-left: 3px solid #93c5fd;
+      font-size: 0.94rem;
+    }
+    ul.timeline li:last-child { margin-bottom: 0; }
+    .time { font-weight: 800; color: #2563eb; font-variant-numeric: tabular-nums; }
+
+    .backup-box {
+      background: #f8fafc;
+      border: 1.5px dashed #93c5fd;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-top: 12px;
+      font-size: 0.88rem;
+    }
+    .backup-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #1d4ed8;
+      margin-bottom: 6px;
+    }
+
+    .tip-box {
+      background: var(--usagi-light);
+      border: 1.5px solid #fcd34d;
+      border-left: 5px solid var(--usagi-yellow);
+      padding: 11px 13px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      color: #78350f;
+      margin-top: 12px;
+    }
+    .tip-box strong { color: #92400e; }
+
+    .copy-box {
+      background: #f8fafc;
+      border: 1.5px dashed #93c5fd;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.84rem;
+    }
+    .btn-copy {
+      background: #3b82f6;
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; margin-top: 6px; }
+    th, td { border: 1px solid #e2e8f0; padding: 8px 9px; text-align: left; }
+    th { background: var(--hachi-light); color: #1e40af; font-weight: 700; }
+
+    .jp-card {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .jp-card-label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #1e40af;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .jp-text {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #0f172a;
+      background: #fff;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      margin-bottom: 6px;
+    }
+    .jp-kana { font-size: 0.83rem; color: #0284c7; font-weight: 600; margin-bottom: 2px; }
+    .jp-romaji { font-size: 0.78rem; color: #64748b; font-style: italic; margin-bottom: 6px; }
+    .zh-sub { font-size: 0.85rem; color: var(--text); }
+    .btn-zoom {
+      background: #dbeafe;
+      color: #1d4ed8;
+      border: none;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    #zoomModal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #ffffff;
+      z-index: 9999;
+      padding: 24px 18px;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      overflow-y: auto;
+    }
+    #zoomModal .modal-title { font-size: 1rem; color: #2563eb; font-weight: 700; margin-bottom: 14px; }
+    #zoomModal .modal-jp { font-size: 1.7rem; font-weight: 800; line-height: 1.45; color: #000; margin-bottom: 12px; }
+    #zoomModal .modal-kana { font-size: 1rem; color: #0284c7; font-weight: 700; margin-bottom: 6px; }
+    #zoomModal .modal-romaji { font-size: 0.9rem; color: #64748b; font-style: italic; margin-bottom: 14px; }
+    #zoomModal .modal-zh { font-size: 1rem; color: #374151; margin-bottom: 26px; background: #f3f4f6; padding: 10px 14px; border-radius: 12px; }
+    #zoomModal .btn-close {
+      background: #1e293b;
+      color: #fff;
+      border: none;
+      padding: 12px 30px;
+      border-radius: 999px;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .mini-card {
+      border: 1.5px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 12px;
+      background: #fafafa;
+    }
+    .mini-card h4 { margin: 0 0 6px; font-size: 0.95rem; color: #1e40af; }
+    .mini-card p { margin: 3px 0; font-size: 0.84rem; }
+
+    .sos-btn {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--danger-light);
+      border: 1.5px solid #fecaca;
+      color: #991b1b;
+      text-decoration: none;
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-weight: 700;
