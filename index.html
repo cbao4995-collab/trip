@@ -208,7 +208,7 @@ function render(){
   wall.style.backgroundSize=look.fit==='cover'?'cover':'100% auto';
   wall.style.backgroundImage=cover&&look.fit?`url("${cover.replace(/["\\\n]/g,'')}")`:'';
   const t=trips[cur];
-  const head=`<section class="hero ${cover&&!t&&look.fit?'pic':''}">${!t?(!cover?MASCOT:!look.fit?`<img class="badge" src="${esc(cover)}" alt="面板圖片">`:''):''}<h1>${esc(t?t.name:look.title||'我的旅程')}</h1>${t?btn('home','所有旅程')+' '+btn('editTrip','編輯旅程'):''}</section>`;
+  const head=`<section class="hero ${cover&&!t&&look.fit?'pic':''}">${!t?(!cover?MASCOT:!look.fit?`<img class="badge" src="${esc(cover)}" alt="面板圖片">`:''):''}<h1>${esc(t?t.name:look.title||'我的旅程')}</h1>${t?btn('home','所有旅程')+' '+btn('editTrip','編輯旅程')+' '+btn('share','分享行程'):''}</section>`;
   const body=tab==='set'?settings():tab==='plan'?plan(t):t?{money,pack,info}[tab](t):'<section>請先到「行程」選一個旅程</section>';
   app.innerHTML=head+body+'<nav>'+[['plan','行程','🗓️'],['money','花費','💴'],['pack','清單','🧳'],['info','資訊','ℹ️'],['set','設定','⚙️']].map(([k,n,ic])=>btn('tab',`<i aria-hidden="true">${ic}</i>${n}`,k,k===tab?'on':'')).join('')+'</nav>';
   const c=app.querySelector('.chips'),on=c?.querySelector('.on');if(on)c.scrollLeft=on.offsetLeft-c.offsetLeft-40;
@@ -217,6 +217,10 @@ function render(){
 app.addEventListener('click',async e=>{
   const el=e.target.closest('[data-a]');if(!el)return;
   const a=el.dataset.a,i=+el.dataset.i,t=trips[cur];
+  if(a==='share'){
+    const text=[t.name,t.city,...t.days.map((d,n)=>`\n第 ${n+1} 天 ${dayLabel(t.start,n)}\n`+(d.map(x=>`${x.time} ${x.title}${x.place&&x.place!==x.title?'（'+x.place+'）':''}`).join('\n')||'尚未安排'))].join('\n');
+    try{if(navigator.share)await navigator.share({title:t.name,text});else{await navigator.clipboard.writeText(text);alert('行程已複製，可以貼給朋友')}}catch(err){if(err.name!=='AbortError')alert('無法分享')}
+    return}
   if(a==='syncNow'){await cloud();return}
   if(a==='syncOff'){if(confirm('中斷同步？這台的行程會保留。')){sync=null;await put('sync',null);render()}return}
   if(a==='rate'){if(!await updateRate())alert('無法更新匯率，請確認網路');return}
