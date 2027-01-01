@@ -157,19 +157,30 @@ const recs=t=>{const {here,list}=picks(t),last=t.days[day].filter(a=>a.place).at
  const spots=list.length?chips(list.slice(0,10))+(list.length>10?`<details><summary>看更多（${list.length-10}）</summary>${chips(list.slice(10))}</details>`:''):'';
  return near||spots?`<section><h3>${here?here+'推薦':'推薦景點'}</h3>${spots}${near}</section>`:'<section>在「編輯旅程」勾選城市，就會推薦景點。</section>'};
 const related=(a,t)=>t.info.filter(n=>a.ref?n.title===a.ref:[a.title,a.place].some(k=>k&&k.length>1&&n.title.includes(k)));
+const num=x=>{if(/^\d+$/.test(x))return +x;const d='一二三四五六七八九',[a,b]=x.split('十');return b===undefined?d.indexOf(x)+1:(a?d.indexOf(a)+1:1)*10+(b?d.indexOf(b)+1:0)};
+const parsePlan=lines=>{let n=0;const out=[];for(let l of lines){l=l.normalize('NFKC').trim();
+ const h=l.match(/^(?:第\s*([\d一二三四五六七八九十]+)\s*[天日]|day\s*(\d+))/i);if(h){n=num(h[1]||h[2])-1;continue}
+ const m=l.match(/^([01]?\d|2[0-3]):([0-5]\d)\s*(?:[-~–]\s*\d{1,2}:\d{2})?\s*(.+)$/);if(m&&n>=0&&n<60)out.push({day:n,time:m[1].padStart(2,'0')+':'+m[2],title:m[3]})}return out};
+async function readPdf(file){
+ const base='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+ if(!window.pdfjsLib)await new Promise((ok,no)=>{const e=document.createElement('script');e.src=base+'pdf.min.js';e.onload=ok;e.onerror=()=>{e.remove();no()};document.head.append(e)});
+ pdfjsLib.GlobalWorkerOptions.workerSrc=base+'pdf.worker.min.js';
+ const doc=await pdfjsLib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false,cMapUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/',cMapPacked:true}).promise,lines=[];
+ for(let p=1;p<=doc.numPages;p++){let line='';for(const it of (await (await doc.getPage(p)).getTextContent()).items){line+=it.str;if(it.hasEOL){lines.push(line);line=''}}if(line)lines.push(line)}
+ return lines}
 function plan(t){
   if(!t)return (edit==='new'?tripForm():btn('new','＋ 新旅程'))+trips.map((t,i)=>`<section class="row"><span role="button" tabindex="0" data-a="open" data-i="${i}"><b>${esc(t.name)}</b><br>${esc(t.city)}<br>${esc(t.start)}，${t.days.length} 天</span>${btn('delTrip','刪除',i)}</section>`).join('')+(trips.length||edit?'':'<section class="empty">✈️<br><b>還沒有旅程</b><br>按「＋ 新旅程」開始規劃日本行</section>');
   if(edit==='trip')return tripForm(t);
   if(edit)return actForm(edit.i<0?{foreign:t.country==='日本'}:t.days[day][edit.i]);
   return (!rateOf(t)?'<section>尚未取得匯率，日圓花費暫時顯示為 0。請連網打開一次。</section>':'')+`<div class="chips">${t.days.map((_,i)=>btn('day',`第 ${i+1} 天`,i,i===day?'on':'')).join('')}</div><p><b>${dayLabel(t.start,day)}</b>　<span class="pill">${countdown(t)}</span></p>`+
-  t.days[day].map((a,i)=>`<section class="act ${a.done?'fin':''}"><div class="row"><input type="checkbox" data-a="done" data-i="${i}" ${a.done?'checked':''} aria-label="完成"><span class="${a.done?'done':''}"><b class="time">${esc(a.time)}</b><b>${link(a.title)}</b><br><small><span class="pill">${esc(a.cat)}</span> ${link(a.place)} ${link(a.note)} ${a.cost?(a.foreign?'¥'+a.cost+' ≈ ':'')+'NT$'+twd(a,t):''}</small></span></div>${a.img?`<img src="${esc(a.img)}" alt="活動照片">`:''}<div class="links">${a.place?ext('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(a.place+' 日本'),'地圖'):''}${a.place&&i&&t.days[day][i-1].place?ext('https://www.google.com/maps/dir/?api=1&travelmode=transit&origin='+encodeURIComponent(t.days[day][i-1].place+' 日本')+'&destination='+encodeURIComponent(a.place+' 日本'),'從上一站出發'):''}${/^https?:\/\//i.test(a.url||'')?ext(a.url,'網站／訂位'):''}</div>${related(a,t).map(n=>`<details><summary>${esc(n.title)}</summary><p style="white-space:pre-wrap">${link(n.body)}</p></details>`).join('')}${a.cat==='購物'?'<p><small>退稅提醒：帶護照，同店同日未稅滿 5,000 日圓。</small></p>':''}${sideRecs(a,i,t)}<div class="row"><span></span>${btn('edit','編輯',i)}${btn('del','刪除',i)}</div></section>`).join('')+(t.days[day].length?'':'<section class="empty">這天還沒有安排</section>')+btn('add','＋ 新增活動')+recs(t);
+  t.days[day].map((a,i)=>`<section class="act ${a.done?'fin':''}"><div class="row"><input type="checkbox" data-a="done" data-i="${i}" ${a.done?'checked':''} aria-label="完成"><span class="${a.done?'done':''}"><b class="time">${esc(a.time)}</b><b>${link(a.title)}</b><br><small><span class="pill">${esc(a.cat)}</span> ${link(a.place)} ${link(a.note)} ${a.cost?(a.foreign?'¥'+a.cost+' ≈ ':'')+'NT$'+twd(a,t):''}</small></span></div>${a.img?`<img src="${esc(a.img)}" alt="活動照片">`:''}<div class="links">${a.place?ext('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(a.place+' 日本'),'地圖'):''}${a.place&&i&&t.days[day][i-1].place?ext('https://www.google.com/maps/dir/?api=1&travelmode=transit&origin='+encodeURIComponent(t.days[day][i-1].place+' 日本')+'&destination='+encodeURIComponent(a.place+' 日本'),'從上一站出發'):''}${/^https?:\/\//i.test(a.url||'')?ext(a.url,'網站／訂位'):''}</div>${related(a,t).map(n=>`<details><summary>${esc(n.title)}</summary><p style="white-space:pre-wrap">${link(n.body)}</p></details>`).join('')}${a.cat==='購物'?'<p><small>退稅提醒：帶護照，同店同日未稅滿 5,000 日圓。</small></p>':''}${sideRecs(a,i,t)}<div class="row"><span></span>${btn('edit','編輯',i)}${btn('del','刪除',i)}</div></section>`).join('')+(t.days[day].length?'':'<section class="empty">這天還沒有安排</section>')+btn('add','＋ 新增活動')+'<section><label>從 PDF 匯入行程（需網路）<input type="file" id="planPdf" accept="application/pdf"></label></section>'+recs(t);
 }
 function money(t){
   const all=t.days.flat(),sum=l=>l.reduce((s,a)=>s+twd(a,t),0),total=sum(all);
   return rateCard(t)+`<section><h2>NT$${total}</h2>${t.budget?`<progress max="${+t.budget}" value="${total}" style="width:100%"></progress><p>剩餘 NT$${t.budget-total}</p>`:''}</section><section>${CATS.map(c=>`<div class="row"><span>${c}</span>NT$${sum(all.filter(a=>a.cat===c))}</div>`).join('')}</section><section>${t.days.map((d,i)=>`<div class="row"><span>第 ${i+1} 天</span>NT$${sum(d)}</div>`).join('')}</section>`;
 }
 function pack(t){return `<section>${t.pack.map((p,i)=>`<div class="row"><input type="checkbox" data-a="packed" data-i="${i}" ${p.done?'checked':''} aria-label="已打包"><span class="${p.done?'done':''}">${esc(p.text)}</span>${btn('delPack','刪除',i)}</div>`).join('')}<form id="pack">${field('text','新增物品','','required')}<button>加入</button></form></section>${btn('usePack','帶入常用清單')} ${btn('keepPack','存成常用清單')}`}
-function info(t){return geoCard(t)+t.info.map((n,i)=>`<section><b>${esc(n.title)}</b><p style="white-space:pre-wrap">${link(n.body)}</p>${btn('editInfo','編輯',i)} ${btn('delInfo','刪除',i)}</section>`).join('')+`<section><form id="info">${field('title','標題（航班、訂房、地址）',edit?.info!=null?t.info[edit.info].title:'','required')}<textarea name="body" rows="4" aria-label="內容">${esc(edit?.info!=null?t.info[edit.info].body:'')}</textarea><button>儲存</button></form></section>`}
+function info(t){return geoCard(t)+t.info.map((n,i)=>`<section><b>${esc(n.title)}</b><p style="white-space:pre-wrap">${link(n.body)}</p>${n.pdf?btn('pdf','開啟 PDF',i)+' ':''}${btn('editInfo','編輯',i)} ${btn('delInfo','刪除',i)}</section>`).join('')+`<section><form id="info">${field('title','標題（航班、訂房、地址）',edit?.info!=null?t.info[edit.info].title:'','required')}<textarea name="body" rows="4" aria-label="內容">${esc(edit?.info!=null?t.info[edit.info].body:'')}</textarea><label>附加 PDF（10MB 以內）<input type="file" name="pdf" accept="application/pdf"></label><button>儲存</button></form></section>`}
 function settings(){return `<section><p><label>面板圖片 <input type="file" id="cover" accept="image/*"></label></p>${btn('noCover','恢復預設圖片')}<p><label>首頁標題 <input id="title" value="${esc(look.title)}"></label></p><p><label>顏色 <select id="theme"><option value="">櫻花粉</option>${Object.keys(THEMES).map(n=>`<option ${look.theme===n?'selected':''}>${n}</option>`).join('')}</select></label></p><p><label>圖片顯示 <select id="fit"><option value="">小圖（清晰）</option><option value="blend" ${look.fit==='blend'?'selected':''}>融合背景</option><option value="cover" ${look.fit==='cover'?'selected':''}>填滿畫面</option></select></label></p></section><section>${btn('export','匯出備份')}<p><label>匯入備份 <input type="file" id="file" accept=".json"></label></p></section>`}
 
 function render(){
@@ -192,6 +203,8 @@ app.addEventListener('click',async e=>{
     const text=[t.name,t.city,...t.days.map((d,n)=>`\n第 ${n+1} 天 ${dayLabel(t.start,n)}\n`+(d.map(x=>`${x.time} ${x.title}${x.place&&x.place!==x.title?'（'+x.place+'）':''}`).join('\n')||'尚未安排'))].join('\n');
     try{if(navigator.share)await navigator.share({title:t.name,text});else{await navigator.clipboard.writeText(text);alert('行程已複製，可以貼給朋友')}}catch(err){if(err.name!=='AbortError')alert('無法分享')}
     return}
+  if(a==='pdf'){const n=t.info[i],bytes=Uint8Array.from(atob(n.pdf.split(',')[1]),c=>c.charCodeAt(0)),file=new File([bytes],n.pdfName||'file.pdf',{type:'application/pdf'});
+    if(navigator.canShare?.({files:[file]}))navigator.share({files:[file]}).catch(()=>{});else{const l=document.createElement('a');l.href=URL.createObjectURL(file);l.download=file.name;l.click()}return}
   if(a==='rate'){if(!await updateRate())alert('無法更新匯率，請確認網路');return}
   if(a==='tab'){tab=el.dataset.i;edit=null}
   else if(a==='open'){cur=i;const n=new Date(),d=Math.round((Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())-Date.parse(trips[i].start))/864e5);day=d>0&&d<trips[i].days.length?d:0;edit=null}
@@ -235,13 +248,24 @@ app.addEventListener('submit',async e=>{
     if(edit.i<0)list.push(a);else list[edit.i]=a;
     list.sort((x,y)=>x.time.localeCompare(y.time));
   }else if(f.id==='pack')t.pack.push({text:v.text});
-  else{const card={title:v.title,body:v.body};if(edit?.info!=null){const was=t.info[edit.info].title;t.days.flat().forEach(a=>{if(a.ref===was)a.ref=card.title});t.info[edit.info]=card}else t.info.push(card)}
+  else{const card={title:v.title,body:v.body},old=edit?.info!=null?t.info[edit.info]:{};
+    card.pdf=old.pdf;card.pdfName=old.pdfName;
+    if(v.pdf?.size){if(v.pdf.size>1e7||v.pdf.type!=='application/pdf'){alert('請選 10MB 以內的 PDF');return}card.pdf=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(v.pdf)});card.pdfName=v.pdf.name}if(edit?.info!=null){const was=t.info[edit.info].title;t.days.flat().forEach(a=>{if(a.ref===was)a.ref=card.title});t.info[edit.info]=card}else t.info.push(card)}
   edit=null;render();await save();
 });
 app.addEventListener('change',async e=>{
   const el=e.target;
   try{
-    if(el.id==='title')look.title=el.value.trim();
+    if(el.id==='planPdf'&&el.files[0]){
+      const t=trips[cur],found=parsePlan(await readPdf(el.files[0]));
+      if(!found.length){alert('讀不到行程。PDF 需是可選取文字的檔案，且有「第1天」和「09:00 地點」這類格式');el.value='';return}
+      const days=Math.max(...found.map(f=>f.day))+1;
+      if(!confirm(`找到 ${found.length} 個活動（共 ${days} 天），例如「${found[0].time} ${found[0].title}」。加入這個旅程？`)){el.value='';return}
+      while(t.days.length<days)t.days.push([]);
+      for(const f of found){const list=t.days[f.day];if(!list.some(a=>a.time===f.time&&a.title===f.title))list.push({time:f.time,title:f.title,place:'',note:'',cost:0,cat:guess(f.title)||'其他',img:''})}
+      t.days.forEach(d=>d.sort((x,y)=>x.time.localeCompare(y.time)));
+    }
+    else if(el.id==='title')look.title=el.value.trim();
     else if(el.id==='theme')look.theme=el.value;
     else if(el.id==='fit')look.fit=el.value;
     else if(el.id==='cover'&&el.files[0])cover=await shrink(el.files[0],2200,.85);
