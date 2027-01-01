@@ -1,284 +1,327 @@
-<!doctype html>
-<html lang="zh-Hant">
+<!DOCTYPE html>
+<html lang="zh-TW">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="旅程">
-<title>我的旅程</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>伊勢志摩＋名古屋 12天11夜手冊 (2027/1/24-2/4)</title>
 <style>
-:root{color-scheme:light dark;--bg:#fff3f6;--card:#fff;--ink:#4a3540;--acc:#b83a6b}
-@media(prefers-color-scheme:dark){:root{--bg:#21181d;--card:#33252d;--ink:#fbeaf0;--acc:#ff9cc0}}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,sans-serif;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 32px)}
-section{background:var(--card);border-radius:22px;padding:12px;margin:12px 0}
-input,button{font:inherit;color:inherit;background:var(--card);border:1px solid #8886;border-radius:8px;padding:8px;box-sizing:border-box}
-button{color:var(--acc)}
-form input,form button{width:100%;margin-top:6px}
-.row{display:flex;gap:8px;align-items:center;padding:6px 0}
-.row span{flex:1;overflow-wrap:anywhere}
-.done{text-decoration:line-through;opacity:.5}
-img{max-width:100%;border-radius:14px;display:block;margin-top:6px}
-.hero{text-align:center}.hero img{width:100%;max-height:180px;object-fit:cover}
-a{color:var(--acc)}
-select{font:inherit;color:inherit;background:var(--card);padding:8px;border-radius:8px}
-#wall{position:fixed;top:0;left:0;width:100%;height:100lvh;z-index:-1;background:center/cover no-repeat}
-section{background:color-mix(in srgb,var(--card) 82%,transparent)}
-main>h1,main>p,main>button{background:var(--card);border-radius:10px;width:fit-content;padding:4px 10px}
-#wall.blend{height:75lvh;background-position:top;-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
-section{background:color-mix(in srgb,var(--card) 55%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-input,select,button{background:color-mix(in srgb,var(--card) 70%,transparent)}
-.hero{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding-top:0}
-.hero.pic{padding-top:32lvh}
-.hero h1,.hero details{background:color-mix(in srgb,var(--card) 65%,transparent);border-radius:16px;padding:8px}
-nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;border:0;padding:12px 0;background:none}
-.on{background:var(--acc)!important;color:var(--card)!important}
-.chips{display:flex;gap:6px;overflow-x:auto}.chips button{white-space:nowrap}
-body{padding-bottom:calc(env(safe-area-inset-bottom) + 80px)}
-textarea{font:inherit;width:100%;box-sizing:border-box;background:var(--card);color:var(--ink);border-radius:8px;margin-top:6px}
-.hero img.badge{width:auto;max-width:150px;max-height:150px;margin:0 auto;border-radius:24px;box-shadow:0 4px 14px #0003}
-.cities{display:flex;flex-wrap:wrap;gap:6px}.cities label{border:1px solid #8886;border-radius:20px;padding:4px 10px}.cities input{width:auto;margin:0 4px 0 0}
-body{line-height:1.5;max-width:640px;margin:0 auto;box-sizing:border-box}
-h1{font-size:1.7rem;margin:8px 0}h3{margin:4px 0;color:var(--acc)}
-section{box-shadow:0 2px 12px #0000000f;padding:16px}
-button{border-radius:20px;border:0;background:color-mix(in srgb,var(--acc) 14%,var(--card));padding:8px 14px;font-weight:600}
-input,select{border-radius:12px}
-.act{border-left:5px solid var(--acc)}
-.pill{display:inline-block;font-size:.75rem;border-radius:20px;padding:1px 10px;background:color-mix(in srgb,var(--acc) 16%,transparent)}
-.links{display:flex;flex-wrap:wrap;gap:14px;margin:8px 0}a{text-decoration:none;font-weight:600}
-nav{box-shadow:0 -2px 14px #0001;gap:4px;padding:6px 6px calc(env(safe-area-inset-bottom) + 6px)}nav button{border-radius:14px}
-html{font-size:clamp(15px,4vw,17px)}
-img{height:auto}section img{width:100%;max-height:220px;object-fit:cover}.hero img.badge{width:auto}
-form{display:grid;gap:10px}form input,form select,form textarea,form button{width:100%;margin-top:2px;box-sizing:border-box}
-form input[type=checkbox]{width:auto}
-.row span{min-width:0}.links:empty{display:none}
-.time{display:block;font-size:1.25rem;font-weight:700;color:var(--acc)}
-.act.fin{opacity:.6}.act.fin img,.act.fin .links,.act.fin details,.act.fin p{display:none}
-.chips{position:sticky;top:env(safe-area-inset-top);z-index:2;padding:6px 0;scrollbar-width:none}.chips button{background:var(--card)}
-button,select,input:not([type=checkbox]):not([type=file]),summary{min-height:44px}
-input,select,textarea{font-size:16px!important}summary{display:flex;align-items:center}
-input[type=checkbox]{width:24px!important;height:24px;flex:none;accent-color:var(--acc)}
-.links a{display:inline-flex;align-items:center;min-height:44px}
-section{border-radius:16px}button:active{transform:scale(.97)}
-:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-nav button{min-height:52px;font-size:.8rem;line-height:1.3}nav i{display:block;font-style:normal;font-size:1.3rem}
-.empty{text-align:center;padding:32px 16px}
+body{font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC",sans-serif;background:#f1f5f9;color:#1e293b;margin:0;padding:0 0 50px;line-height:1.55}
+header{background:#1e3a5f;color:#fff;padding:14px 16px;position:sticky;top:0;z-index:10}
+header h1{margin:0;font-size:1.05rem}
+header p{margin:3px 0 0;font-size:.78rem;color:#cbd5e1}
+nav{display:flex;overflow-x:auto;gap:6px;padding:8px 12px;background:#fff;border-bottom:1px solid #cbd5e1;position:sticky;top:60px;z-index:9}
+nav a{flex:0 0 auto;text-decoration:none;background:#e2e8f0;color:#1e3a5f;font-size:.76rem;font-weight:700;padding:5px 10px;border-radius:14px}
+nav a.hi{background:#1e3a5f;color:#fff}
+main{max-width:720px;margin:0 auto;padding:12px}
+section{background:#fff;border-radius:10px;padding:14px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.08);scroll-margin-top:110px}
+h2{margin:0 0 6px;font-size:1rem;color:#1e3a5f;border-left:4px solid #d97706;padding-left:8px}
+.stay{display:inline-block;background:#fef3c7;color:#92400e;font-size:.76rem;font-weight:700;padding:2px 8px;border-radius:4px;margin-bottom:8px}
+ul{margin:6px 0 0;padding-left:18px;font-size:.86rem}
+li{margin-bottom:6px}
+b{color:#0f172a}
+.map{display:inline-block;background:#2563eb;color:#fff;text-decoration:none;font-size:.72rem;padding:1px 6px;border-radius:4px;margin-left:4px}
+.jp{background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:8px 10px;margin-bottom:8px;font-size:.86rem}
+.jp strong{display:block;color:#b45309;font-size:.76rem}
+.jp span{display:block;font-size:1rem;font-weight:700;margin:3px 0}
+table{width:100%;border-collapse:collapse;font-size:.8rem;margin-top:6px}
+th,td{border:1px solid #cbd5e1;padding:6px;text-align:left}
+th{background:#f1f5f9}
 </style>
 </head>
 <body>
-<div id="wall"></div>
-<main id="app"></main>
-<script>
-const MASCOT='<svg viewBox="0 0 120 100" width="72" role="img" aria-label="笑臉行李箱"><path d="M45 28V14h30v14" fill="none" stroke="#7a5c68" stroke-width="6"/><rect x="18" y="26" width="84" height="64" rx="14" fill="#8fd3c8"/><path d="M36 26v64M84 26v64" stroke="#fff" stroke-width="5"/><circle cx="50" cy="55" r="4" fill="#333"/><circle cx="70" cy="55" r="4" fill="#333"/><path d="M50 66q10 10 20 0" fill="none" stroke="#333" stroke-width="3"/></svg>';
-const THEMES={'天空藍':['#eef6ff','#fff','#1f3550','#1d66b8'],'抹茶綠':['#f1f7ea','#fff','#2f3d24','#4d7a22'],'薰衣草':['#f5f1fc','#fff','#3b2f55','#7048b8'],'夜晚':['#171a24','#252a38','#eef0f8','#9db4ff']};
-const paint=()=>{for(const [i,k] of ['bg','card','ink','acc'].entries()){const c=THEMES[look.theme];if(c)document.documentElement.style.setProperty('--'+k,c[i]);else document.documentElement.style.removeProperty('--'+k)}};
 
-const app=document.getElementById('app');
-const GEO={
-'日本':{places:['東京','大阪','京都','奈良','神戶','橫濱','箱根','名古屋','金澤','廣島','福岡','熊本','札幌','函館','沖繩','仙台'],
- tax:['2026/11/1 起：結帳先付含稅價，出境時退稅','同店同日未稅滿 5,000 日圓','購買後 90 天內出境','託運行李「之前」先完成海關確認'],
- tel:[['警察','110'],['火警・救護','119'],['東京（關東、東北等）','080-1009-7179'],['東京 備用','080-1009-7436'],['橫濱（神奈川、靜岡）','090-3211-7576'],['大阪（關西、中部、中四國）','090-8794-4568'],['福岡（九州、山口）','090-1922-9740'],['札幌（北海道）','080-1460-2568'],['那霸（沖繩）','080-8056-0122']],
- note:'依你所在地區撥打對應的辦事處。'}};
-const geoCard=t=>{const g=GEO[t.country];
- return `${t.country==='日本'?'<section><a href="https://www.vjw.digital.go.jp/" target="_blank" rel="noopener">Visit Japan Web（入境手續登錄）</a></section>':''}<section><h3>${t.country}退稅</h3><ul>${g.tax.map(x=>`<li>${x}</li>`).join('')}</ul></section><section><h3>緊急聯絡（在當地撥打）</h3>${g.tel.map(([n,v])=>`<div class="row"><span>${n}</span><a href="tel:${v.replace(/-/g,'')}">${v}</a></div>`).join('')}<div class="row"><span>外交部緊急聯絡中心</span><a href="tel:+886800085095">+886-800-085-095</a></div><p><small>${g.note} 代表處急難電話限重大緊急事件。資料查詢日 2026/12/26，出發前請再確認。</small></p></section>`};
-const CATS=['景點','交通','餐飲','住宿','購物','其他'];
-let trips=[],cover='',look={},cur=null,day=0,tab='plan',edit=null,db,canSave=true;
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const req=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
-const put=(k,v)=>new Promise((ok,no)=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=ok;t.onabort=()=>no(t.error)});
-const store=async()=>{if(!canSave)return;try{await put('data',{trips,cover,look})}catch(e){alert('儲存失敗，請先匯出備份，並確認手機空間')}};
-const save=store;
-const fix=list=>list.map(t=>({...t,country:'日本',rate:+t.rate===1?0:+t.rate||0,pack:t.pack||[],info:t.info||[],days:t.days.map(d=>d.map(a=>({...a,cost:+a.cost||0,cat:a.cat||'其他'})))}));
-async function load(){
-  try{
-    const o=indexedDB.open('trip-db',1);o.onupgradeneeded=()=>o.result.createObjectStore('kv');db=await req(o);
-    db.transaction('kv','readwrite').objectStore('kv').delete('sync');
-    let d=await req(db.transaction('kv').objectStore('kv').get('data'));
-    if(!d){d={trips:JSON.parse(localStorage.getItem('trips-v1'))||[],cover:localStorage.getItem('cover')||'',look:JSON.parse(localStorage.getItem('look'))||{}};d.trips=fix(d.trips);await put('data',d)}
-    trips=fix(d.trips);cover=d.cover;look=d.look;
+<header>
+<h1>🇯🇵 伊勢志摩＋名古屋 12天11夜最終定稿版</h1>
+<p>2027/1/24 (日) – 2/4 (四)｜成人3名｜每餐不重複餐廳</p>
+</header>
 
-  }catch(e){canSave=false;alert('讀不到已存資料，本次變更不會儲存')}
-  render();updateRate();
-}
-window.addEventListener('online',()=>updateRate());
-const shrink=async(file,max=800,q=.7)=>{const b=await createImageBitmap(file),k=Math.min(1,max/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return c.toDataURL('image/jpeg',q)};
-const dayLabel=(start,i)=>{const d=new Date(start+'T00:00');d.setDate(d.getDate()+i);return d.toLocaleDateString('zh-TW',{month:'numeric',day:'numeric',weekday:'short'})};
-const rateOf=t=>t.rate||look.auto||0;
-const twd=(a,t)=>Math.round(a.foreign?a.cost*rateOf(t):a.cost);
-async function updateRate(){
-  try{
-    const d=await (await fetch('https://open.er-api.com/v6/latest/JPY',{cache:'no-store'})).json();
-    if(d.result!=='success'||!(d.rates.TWD>0))return false;
-    look.auto=d.rates.TWD;look.autoDate=new Date(d.time_last_update_unix*1000).toLocaleDateString('zh-TW');
-    await store();if(!edit)render();return true;
-  }catch(e){return false}
-}
-const rateCard=t=>`<section><p>${rateOf(t)?`1 日圓＝${+rateOf(t).toFixed(4)} 台幣（${t.rate?'自訂':'自動，'+esc(look.autoDate)+' 更新'}）`:'尚未取得匯率，請連網後更新'}</p>${btn('rate','更新匯率')}<p><small><a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a></small></p></section>`;
-const field=(n,label,v,extra='')=>`<label>${label}<input name="${n}" value="${esc(v)}" ${extra}></label>`;
-const btn=(a,text,i='',c='')=>`<button type="button" data-a="${a}" data-i="${i}" class="${c}">${text}</button>`;
+<nav>
+<a href="#top" class="hi">✈️ 航班票券</a>
+<a href="#d1">D1 1/24</a>
+<a href="#d2">D2 1/25</a>
+<a href="#d3">D3 1/26</a>
+<a href="#d4">D4 1/27</a>
+<a href="#d5">D5 1/28</a>
+<a href="#d6">D6 1/29</a>
+<a href="#d7">D7 1/30</a>
+<a href="#d8">D8 1/31</a>
+<a href="#d9">D9 2/1</a>
+<a href="#d10">D10 2/2</a>
+<a href="#d11">D11 2/3</a>
+<a href="#d12">D12 2/4</a>
+<a href="#tokyo" class="hi">🎤 東京支線</a>
+<a href="#jp" class="hi">🗣️ 日文卡</a>
+</nav>
 
-function tripForm(t){return `<section><form id="trip">${field('name','旅程名稱',t?.name,'required')}<p>要去的城市（可多選）</p><div class="cities">${GEO['日本'].places.map(c=>`<label><input type="checkbox" name="city" value="${c}" ${(t?.city||'').split('、').includes(c)?'checked':''}>${c}</label>`).join('')}</div>${field('other','其他地點',(t?.city||'').split('、').filter(c=>c&&!GEO['日本'].places.includes(c)).join('、'))}${field('start','出發日',t?.start,'type="date" required')}${field('n','天數',t?.days.length,'type="number" min="1" max="60" required')}${field('budget','預算（台幣）',t?.budget||'','type="number" min="0"')}${field('rate','自訂匯率（留空＝自動）',t?.rate||'','type="number" step="any" min="0"')}<button>${t?'儲存旅程':'建立旅程'}</button>${t?btn('cancel','取消'):''}</form></section>`}
-function actForm(a){const info=trips[cur].info;return `<section><form id="act">${field('title','活動名稱',a.title,'required')}${field('time','時間',a.time,'type="time" required')}<label>分類<select name="cat"><option value="" ${a.cat?'':'selected'}>自動判斷</option>${CATS.map(c=>`<option ${a.cat===c?'selected':''}>${c}</option>`).join('')}</select></label>${field('place','地點',a.place)}${field('note','備註',a.note)}${field('url','網址（官網、訂位）',a.url,'type="url" placeholder="https://"')}<label>關聯資訊卡<select name="ref"><option value="">無</option>${info.map(n=>`<option ${a.ref===n.title?'selected':''}>${esc(n.title)}</option>`).join('')}</select></label>${field('cost','費用',a.cost||'','type="number" step="any" min="0"')}<label><input type="checkbox" name="foreign" style="width:auto" ${a.foreign?'checked':''}> 這筆是日圓</label><label>照片<input type="file" name="photo" accept="image/*"></label>${a.img?'<label><input type="checkbox" name="noimg" style="width:auto"> 移除目前照片</label>':''}<button>儲存</button>${btn('cancel','取消')}</form></section>`}
+<main>
 
-const link=text=>{const list=Object.keys(SPOTS).flatMap(names).filter(n=>n.length>1).sort((x,y)=>y.length-x.length);
- return esc(text).replace(new RegExp(`https?://[^\\s<"']+|${list.join('|')}`,'g'),m=>`<a href="${m.startsWith('http')?m:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(m+' 日本')}" target="_blank" rel="noopener">${m.startsWith('http')?'開啟連結':m}</a>`)};
-const ext=(url,text)=>`<a href="${esc(url)}" target="_blank" rel="noopener">${text}</a>`;
-const guess=title=>[['交通',/車站|機場|新幹線|電車|巴士|航班|JR/i],['住宿',/飯店|酒店|旅館|民宿|入住|退房/],['餐飲',/餐|拉麵|壽司|燒肉|咖啡|居酒屋/],['購物',/購物|百貨|商店|藥妝|唐吉|outlet/i],['景點',/城|寺|神社|公園|樂園|塔|館/]].find(([,r])=>r.test(title))?.[0];
-const countdown=t=>{const n=new Date(),today=Date.UTC(n.getFullYear(),n.getMonth(),n.getDate()),i=Math.round((today-Date.parse(t.start))/864e5);return i<0?`距離出發還有 ${-i} 天`:i<t.days.length?`今天是第 ${i+1} 天`:'旅程已結束'};
-const SPOTS={
-東京:'淺草寺,明治神宮,澀谷十字路口,東京晴空塔,東京鐵塔,上野公園,築地場外市場,新宿御苑,秋葉原電器街,銀座,表參道,台場海濱公園,阿美橫町商店街,皇居外苑',
-大阪:'大阪城,道頓堀,黑門市場,心齋橋筋商店街,通天閣,梅田藍天大廈,海遊館,阿倍野HARUKAS,日本環球影城,住吉大社,天神橋筋商店街,中之島公園',
-京都:'清水寺,伏見稻荷大社,嵐山,金閣寺,銀閣寺,祇園,八坂神社,二條城,錦市場,渡月橋,三十三間堂,平安神宮,哲學之道',
-奈良:'東大寺,奈良公園,春日大社,興福寺,奈良町,法隆寺,藥師寺,唐招提寺,若草山',
-神戶:'神戶港,北野異人館街,南京町,神戶港塔,有馬溫泉,神戶布引香草園,生田神社,摩耶山,神戶Harborland',
-橫濱:'港未來,橫濱中華街,紅磚倉庫,山下公園,橫濱地標塔,三溪園,元町商店街,大棧橋,合味道紀念館',
-箱根:'蘆之湖,大涌谷,箱根神社,箱根雕刻之森美術館,箱根湯本溫泉,箱根關所,仙石原芒草原,POLA美術館',
-名古屋:'名古屋城,熱田神宮,大須商店街,大須觀音,榮商圈,綠洲21,中部電力未來塔,名古屋港水族館,磁浮鐵道館,豐田產業技術紀念館,德川園,名古屋市科學館,東山動植物園,樂高樂園,柳橋中央市場',
-金澤:'兼六園,近江町市場,東茶屋街,金澤城公園,金澤21世紀美術館,長町武家屋敷,妙立寺,主計町茶屋街,鈴木大拙館',
-廣島:'原爆圓頂館,嚴島神社,和平紀念公園,廣島城,縮景園,廣島本通商店街,彌山,廣島御好燒村',
-福岡:'太宰府天滿宮,博多運河城,大濠公園,福岡塔,櫛田神社,天神地下街,柳橋連合市場,海之中道海濱公園,福岡城跡',
-熊本:'熊本城,水前寺成趣園,下通商店街,櫻之馬場城彩苑,熊本市動植物園,阿蘇山,草千里',
-札幌:'大通公園,札幌時計台,二條市場,北海道廳舊本廳舍,狸小路商店街,薄野,白色戀人公園,藻岩山,北海道大學,莫埃來沼公園',
-函館:'函館山,函館朝市,五稜郭公園,金森紅磚倉庫,八幡坂,元町教會群,湯之川溫泉,五稜郭塔',
-沖繩:'首里城公園,美麗海水族館,國際通,波上宮,美國村,萬座毛,古宇利大橋,第一牧志公設市場,沖繩世界',
-仙台:'仙台城跡,瑞鳳殿,大崎八幡宮,定禪寺通,仙台朝市,松島,秋保溫泉,一番町商店街'};
-const AREAS={東京:'淺草,新宿,澀谷,上野,秋葉原,池袋,原宿,台場,築地,成田,羽田',大阪:'難波,心齋橋,梅田,天王寺,新大阪,關西機場',京都:'祇園,嵐山,河原町,宇治',神戶:'三宮,有馬',橫濱:'櫻木町',箱根:'強羅,小田原',名古屋:'榮,大須,名駅,熱田,金山,中部國際機場,常滑',福岡:'博多,天神,太宰府',札幌:'薄野,新千歲',沖繩:'那霸,恩納,北谷',廣島:'宮島'};
-const names=c=>[c,...SPOTS[c].split(','),...(AREAS[c]?.split(',')||[])].filter(n=>n.length>1||n==='榮');
-const cityOf=a=>{const text=`${a.title} ${a.place} ${a.note||''}`;let best='',len=0;for(const c in SPOTS)for(const n of names(c))if(n!=='榮'&&n.length>len&&text.includes(n)){best=c;len=n.length}return best||(/(^|\s)榮($|\s|商圈|站)/.test(text)?'名古屋':'')};
-const picks=t=>{const used=t.days.flat().map(a=>a.title),here=t.days[day].map(cityOf).filter(Boolean).at(-1),cities=here?[here]:(t.city||'').split('、');
- return {here,list:cities.flatMap(c=>(SPOTS[c]?.split(',')||[])).filter(n=>!used.includes(n))}};
-const nextTime=list=>{const last=list.at(-1)?.time;if(!last)return '09:00';const [h,m]=last.split(':').map(Number);return String(Math.min(h+2,23)).padStart(2,'0')+':'+String(m).padStart(2,'0')};
-const sideRecs=(a,i,t)=>{const c=cityOf(a);if(!c)return '';const used=t.days.flat().map(x=>x.title),l=SPOTS[c].split(',').filter(n=>!used.includes(n));
- const three=[0,1,2].map(k=>l[(i*3+k)%l.length]).filter((n,k,x)=>n&&x.indexOf(n)===k);
- return three.length?`<p><small>接著可以去（${c}）</small></p><div class="links">${three.map(n=>`<button type="button" data-a="pick" data-n="${n}" data-after="${esc(a.time)}">＋ ${n}</button>`).join('')}</div>`:''};
-const recs=t=>{const {here,list}=picks(t),last=t.days[day].filter(a=>a.place).at(-1)?.place;
- const near=last?`<p>「${esc(last)}」附近</p><div class="links">${['餐廳','景點','便利商店','藥妝店'].map(k=>ext('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(last+' 附近 '+k+' 日本'),k)).join('')}</div>`:'';
- const chips=l=>`<div class="links">${l.map(n=>`<button type="button" data-a="pick" data-n="${n}">＋ ${n}</button>`).join('')}</div>`;
- const spots=list.length?chips(list.slice(0,10))+(list.length>10?`<details><summary>看更多（${list.length-10}）</summary>${chips(list.slice(10))}</details>`:''):'';
- return near||spots?`<section><h3>${here?here+'推薦':'推薦景點'}</h3>${spots}${near}</section>`:'<section>在「編輯旅程」勾選城市，就會推薦景點。</section>'};
-const related=(a,t)=>t.info.filter(n=>a.ref?n.title===a.ref:[a.title,a.place].some(k=>k&&k.length>1&&n.title.includes(k)));
-const num=x=>{if(/^\d+$/.test(x))return +x;const d='一二三四五六七八九',[a,b]=x.split('十');return b===undefined?d.indexOf(x)+1:(a?d.indexOf(a)+1:1)*10+(b?d.indexOf(b)+1:0)};
-const parsePlan=lines=>{let n=0;const out=[];for(let l of lines){l=l.normalize('NFKC').trim();
- const h=l.match(/^(?:第\s*([\d一二三四五六七八九十]+)\s*[天日]|day\s*(\d+))/i);if(h){n=num(h[1]||h[2])-1;continue}
- const m=l.match(/^([01]?\d|2[0-3]):([0-5]\d)\s*(?:[-~–]\s*\d{1,2}:\d{2})?\s*(.+)$/);if(m&&n>=0&&n<60)out.push({day:n,time:m[1].padStart(2,'0')+':'+m[2],title:m[3]})}return out};
-async function readPdf(file){
- const base='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
- if(!window.pdfjsLib)await new Promise((ok,no)=>{const e=document.createElement('script');e.src=base+'pdf.min.js';e.onload=ok;e.onerror=()=>{e.remove();no()};document.head.append(e)});
- pdfjsLib.GlobalWorkerOptions.workerSrc=base+'pdf.worker.min.js';
- const doc=await pdfjsLib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false,cMapUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/',cMapPacked:true}).promise,lines=[];
- for(let p=1;p<=doc.numPages;p++){let line='';for(const it of (await (await doc.getPage(p)).getTextContent()).items){line+=it.str;if(it.hasEOL){lines.push(line);line=''}}if(line)lines.push(line)}
- return lines}
-function plan(t){
-  if(!t)return (edit==='new'?tripForm():btn('new','＋ 新旅程'))+trips.map((t,i)=>`<section class="row"><span role="button" tabindex="0" data-a="open" data-i="${i}"><b>${esc(t.name)}</b><br>${esc(t.city)}<br>${esc(t.start)}，${t.days.length} 天</span>${btn('delTrip','刪除',i)}</section>`).join('')+(trips.length||edit?'':'<section class="empty">✈️<br><b>還沒有旅程</b><br>按「＋ 新旅程」開始規劃日本行</section>');
-  if(edit==='trip')return tripForm(t);
-  if(edit)return actForm(edit.i<0?{foreign:t.country==='日本'}:t.days[day][edit.i]);
-  return (!rateOf(t)?'<section>尚未取得匯率，日圓花費暫時顯示為 0。請連網打開一次。</section>':'')+`<div class="chips">${t.days.map((_,i)=>btn('day',`第 ${i+1} 天`,i,i===day?'on':'')).join('')}</div><p><b>${dayLabel(t.start,day)}</b>　<span class="pill">${countdown(t)}</span></p>`+
-  t.days[day].map((a,i)=>`<section class="act ${a.done?'fin':''}"><div class="row"><input type="checkbox" data-a="done" data-i="${i}" ${a.done?'checked':''} aria-label="完成"><span class="${a.done?'done':''}"><b class="time">${esc(a.time)}</b><b>${link(a.title)}</b><br><small><span class="pill">${esc(a.cat)}</span> ${link(a.place)} ${link(a.note)} ${a.cost?(a.foreign?'¥'+a.cost+' ≈ ':'')+'NT$'+twd(a,t):''}</small></span></div>${a.img?`<img src="${esc(a.img)}" alt="活動照片">`:''}<div class="links">${a.place?ext('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(a.place+' 日本'),'地圖'):''}${a.place&&i&&t.days[day][i-1].place?ext('https://www.google.com/maps/dir/?api=1&travelmode=transit&origin='+encodeURIComponent(t.days[day][i-1].place+' 日本')+'&destination='+encodeURIComponent(a.place+' 日本'),'從上一站出發'):''}${/^https?:\/\//i.test(a.url||'')?ext(a.url,'網站／訂位'):''}</div>${related(a,t).map(n=>`<details><summary>${esc(n.title)}</summary><p style="white-space:pre-wrap">${link(n.body)}</p></details>`).join('')}${a.cat==='購物'?'<p><small>退稅提醒：帶護照，同店同日未稅滿 5,000 日圓。</small></p>':''}${sideRecs(a,i,t)}<div class="row"><span></span>${btn('edit','編輯',i)}${btn('del','刪除',i)}</div></section>`).join('')+(t.days[day].length?'':'<section class="empty">這天還沒有安排</section>')+btn('add','＋ 新增活動')+'<section><label>從 PDF 匯入行程（需網路）<input type="file" id="planPdf" accept="application/pdf"></label></section>'+recs(t);
-}
-function money(t){
-  const all=t.days.flat(),sum=l=>l.reduce((s,a)=>s+twd(a,t),0),total=sum(all);
-  return rateCard(t)+`<section><h2>NT$${total}</h2>${t.budget?`<progress max="${+t.budget}" value="${total}" style="width:100%"></progress><p>剩餘 NT$${t.budget-total}</p>`:''}</section><section>${CATS.map(c=>`<div class="row"><span>${c}</span>NT$${sum(all.filter(a=>a.cat===c))}</div>`).join('')}</section><section>${t.days.map((d,i)=>`<div class="row"><span>第 ${i+1} 天</span>NT$${sum(d)}</div>`).join('')}</section>`;
-}
-function pack(t){return `<section>${t.pack.map((p,i)=>`<div class="row"><input type="checkbox" data-a="packed" data-i="${i}" ${p.done?'checked':''} aria-label="已打包"><span class="${p.done?'done':''}">${esc(p.text)}</span>${btn('delPack','刪除',i)}</div>`).join('')}<form id="pack">${field('text','新增物品','','required')}<button>加入</button></form></section>${btn('usePack','帶入常用清單')} ${btn('keepPack','存成常用清單')}`}
-function info(t){return geoCard(t)+t.info.map((n,i)=>`<section><b>${esc(n.title)}</b><p style="white-space:pre-wrap">${link(n.body)}</p>${n.pdf?btn('pdf','開啟 PDF',i)+' ':''}${btn('editInfo','編輯',i)} ${btn('delInfo','刪除',i)}</section>`).join('')+`<section><form id="info">${field('title','標題（航班、訂房、地址）',edit?.info!=null?t.info[edit.info].title:'','required')}<textarea name="body" rows="4" aria-label="內容">${esc(edit?.info!=null?t.info[edit.info].body:'')}</textarea><label>附加 PDF（10MB 以內）<input type="file" name="pdf" accept="application/pdf"></label><button>儲存</button></form></section>`}
-function settings(){return `<section><p><label>面板圖片 <input type="file" id="cover" accept="image/*"></label></p>${btn('noCover','恢復預設圖片')}<p><label>首頁標題 <input id="title" value="${esc(look.title)}"></label></p><p><label>顏色 <select id="theme"><option value="">櫻花粉</option>${Object.keys(THEMES).map(n=>`<option ${look.theme===n?'selected':''}>${n}</option>`).join('')}</select></label></p><p><label>圖片顯示 <select id="fit"><option value="">小圖（清晰）</option><option value="blend" ${look.fit==='blend'?'selected':''}>融合背景</option><option value="cover" ${look.fit==='cover'?'selected':''}>填滿畫面</option></select></label></p></section><section>${btn('export','匯出備份')}<p><label>匯入備份 <input type="file" id="file" accept=".json"></label></p></section>`}
+<section id="top">
+<h2>一、航班資訊 & 預約/票券總整理</h2>
+<table>
+<tr><th>航段</th><th>日期 / 航班</th><th>出發</th><th>抵達</th></tr>
+<tr><td>去程</td><td>1/24(日) CX530</td><td>12:00 桃園 T1</td><td>15:35 中部 NGO T1</td></tr>
+<tr><td>回程</td><td>2/4(四) CX531</td><td>16:40 中部 NGO T1</td><td>19:10 桃園 T1</td></tr>
+</table>
+<ul>
+<li><b>【已預約】1/25 津機場線高速船 (08:00–09:00)</b>：預約編號 <b>2701019396</b>（CHEN FENG XUAN｜成人3名｜Centrair→Tsu）。07:30 報到出示確認信及手機已啟用近鐵周遊券享 <b>8折優惠（實付約 7,140–7,152 日圓）</b>。</li>
+<li><b>近鐵電車周遊券 (5日券/5日券Plus)</b>：1/25 (一) 07:30 於中部機場碼頭開卡啟用（效期 1/25–1/29）。</li>
+<li><b>寄送大行李</b>：1/24 晚於「中部機場康福特飯店」櫃檯辦黑貓宅急便，指定 <b>1月28日 (木) 午前中</b> 送達同集團「Comfort Hotel 名古屋金山」。</li>
+<li><b>【強烈建議訂位】4家餐廳</b>：(1) 1/28 晚 さもん 金山小町店｜(2) 1/31 晚 焼肉神宮 金山別邸｜(3) 2/1 午 丸明 中日ビル店｜(4) 2/2 午 炭焼うな富士 栄HAERA店。</li>
+</ul>
+</section>
 
-function render(){
-  paint();
-  const wall=document.getElementById('wall');
-  wall.className=look.fit==='blend'?'blend':'';
-  wall.style.backgroundSize=look.fit==='cover'?'cover':'100% auto';
-  wall.style.backgroundImage=cover&&look.fit?`url("${cover.replace(/["\\\n]/g,'')}")`:'';
-  const t=trips[cur];
-  const head=`<section class="hero ${cover&&!t&&look.fit?'pic':''}">${!t?(!cover?MASCOT:!look.fit?`<img class="badge" src="${esc(cover)}" alt="面板圖片">`:''):''}<h1>${esc(t?t.name:look.title||'我的旅程')}</h1>${t?btn('home','所有旅程')+' '+btn('editTrip','編輯旅程')+' '+btn('share','分享行程'):''}</section>`;
-  const body=tab==='set'?settings():tab==='plan'?plan(t):t?{money,pack,info}[tab](t):'<section>請先到「行程」選一個旅程</section>';
-  app.innerHTML=head+body+'<nav>'+[['plan','行程','🗓️'],['money','花費','💴'],['pack','清單','🧳'],['info','資訊','ℹ️'],['set','設定','⚙️']].map(([k,n,ic])=>btn('tab',`<i aria-hidden="true">${ic}</i>${n}`,k,k===tab?'on':'')).join('')+'</nav>';
-  const c=app.querySelector('.chips'),on=c?.querySelector('.on');if(on)c.scrollLeft=on.offsetLeft-c.offsetLeft-40;
-}
+<section id="d1">
+<h2>Day 1｜1/24 (日)：CX530 抵達 → 半藏製麵 → 常滑招財貓 → 寄行李</h2>
+<div class="stay">🏨 住宿：中部機場康福特飯店</div>
+<ul>
+<li><b>09:30–15:35</b> 桃園機場 T1 報到，12:00 搭國泰 CX530，15:35 抵達中部國際機場 T1。</li>
+<li><b>16:25–16:45</b> 入境領行李，走連通道至中部機場康福特飯店入住放行李。</li>
+<li><b>16:50–17:45 晚餐</b>：第1航廈4樓「ちょうちん横丁」吃 <b>麵家 半藏製麵</b>（獅子丸泡系雞白湯、伊勢龍蝦味噌拉麵）<a class="map" href="https://google.com" target="_blank">地圖</a>。</li>
+<li><b>18:00–20:45</b> 搭名鐵一站至常滑站，逛 <b>AEON Mall 常滑</b>、拍巨大招財貓「お多福」<a class="map" href="https://google.com" target="_blank">地圖</a>、逛超市買隔天早餐。</li>
+<li><b>21:00–21:30</b> 回飯店整理3晚輕便過夜包，至櫃檯辦黑貓宅急便將大行李寄往「Comfort Hotel 名古屋金山」（指定 1/28 上午送達）。</li>
+</ul>
+</section>
 
-app.addEventListener('click',async e=>{
-  const el=e.target.closest('[data-a]');if(!el)return;
-  const a=el.dataset.a,i=+el.dataset.i,t=trips[cur];
-  if(a==='share'){
-    const text=[t.name,t.city,...t.days.map((d,n)=>`\n第 ${n+1} 天 ${dayLabel(t.start,n)}\n`+(d.map(x=>`${x.time} ${x.title}${x.place&&x.place!==x.title?'（'+x.place+'）':''}`).join('\n')||'尚未安排'))].join('\n');
-    try{if(navigator.share)await navigator.share({title:t.name,text});else{await navigator.clipboard.writeText(text);alert('行程已複製，可以貼給朋友')}}catch(err){if(err.name!=='AbortError')alert('無法分享')}
-    return}
-  if(a==='pdf'){const n=t.info[i],bytes=Uint8Array.from(atob(n.pdf.split(',')[1]),c=>c.charCodeAt(0)),file=new File([bytes],n.pdfName||'file.pdf',{type:'application/pdf'});
-    if(navigator.canShare?.({files:[file]}))navigator.share({files:[file]}).catch(()=>{});else{const l=document.createElement('a');l.href=URL.createObjectURL(file);l.download=file.name;l.click()}return}
-  if(a==='rate'){if(!await updateRate())alert('無法更新匯率，請確認網路');return}
-  if(a==='tab'){tab=el.dataset.i;edit=null}
-  else if(a==='open'){cur=i;const n=new Date(),d=Math.round((Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())-Date.parse(trips[i].start))/864e5);day=d>0&&d<trips[i].days.length?d:0;edit=null}
-  else if(a==='home'){cur=null;edit=null;tab='plan'}
-  else if(a==='new')edit='new';
-  else if(a==='editTrip'){edit='trip';tab='plan'}
-  else if(a==='cancel')edit=null;
-  else if(a==='day')day=i;
-  else if(a==='add')edit={i:-1};
-  else if(a==='pick'){const n=el.dataset.n,list=t.days[day];list.push({title:n,place:n,time:nextTime(el.dataset.after?[{time:el.dataset.after}]:list),cat:n.includes('市場')?'餐飲':n.includes('商店街')?'購物':'景點',cost:0,note:'',img:''});list.sort((x,y)=>x.time.localeCompare(y.time))}
-  else if(a==='edit')edit={i};
-  else if(a==='editInfo')edit={info:i};
-  else if(a==='done')t.days[day][i].done=el.checked;
-  else if(a==='packed')t.pack[i].done=el.checked;
-  else if(a==='delTrip'){if(!confirm('刪除這個旅程？'))return;trips.splice(i,1)}
-  else if(a==='del'){if(!confirm('刪除這個活動？'))return;t.days[day].splice(i,1)}
-  else if(a==='delPack')t.pack.splice(i,1);
-  else if(a==='delInfo'){if(!confirm('刪除這張資訊卡？'))return;t.info.splice(i,1);edit=null}
-  else if(a==='keepPack'){look.packing=t.pack.map(p=>p.text);alert('已存成常用清單')}
-  else if(a==='usePack'){for(const text of look.packing||['護照','錢包','手機充電器','行動電源','藥品','換洗衣物'])if(!t.pack.some(p=>p.text===text))t.pack.push({text})}
-  else if(a==='noCover')cover='';
-  else if(a==='export'){const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify({trips,cover,look})],{type:'application/json'}));l.download='trips-backup.json';l.click();return}
-  render();await save();
-});
-app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[role=button]'))e.target.click()});
-app.addEventListener('submit',async e=>{
-  e.preventDefault();
-  const f=e.target,v=Object.fromEntries(new FormData(f)),t=trips[cur];
-  
-  if(f.id==='trip'){
-    const old=edit==='trip'?t:{days:[],pack:[],info:[]},n=+v.n;
-    if(old.days.slice(n).some(d=>d.length)&&!confirm('減少天數會刪除後面幾天的活動，確定？'))return;
-    const next={...old,name:v.name,country:'日本',city:[...new FormData(f).getAll('city'),v.other.trim()].filter(Boolean).join('、'),start:v.start,budget:+v.budget,rate:+v.rate||0,days:Array.from({length:n},(_,i)=>old.days[i]||[])};
-    if(edit==='trip')trips[cur]=next;else trips.push(next);
-    day=Math.min(day,n-1);
-  }else if(f.id==='act'){
-    const list=t.days[day],old=edit.i<0?{}:list[edit.i];
-    let img=v.noimg?'':old.img||'';
-    if(v.photo.size){try{img=await shrink(v.photo)}catch(err){alert('照片無法讀取')}}
-    const a={...old,title:v.title,time:v.time,cat:v.cat||guess(v.title)||'其他',url:v.url,ref:v.ref,place:v.place,note:v.note,cost:+v.cost,foreign:!!v.foreign,img};
-    if(edit.i<0)list.push(a);else list[edit.i]=a;
-    list.sort((x,y)=>x.time.localeCompare(y.time));
-  }else if(f.id==='pack')t.pack.push({text:v.text});
-  else{const card={title:v.title,body:v.body},old=edit?.info!=null?t.info[edit.info]:{};
-    card.pdf=old.pdf;card.pdfName=old.pdfName;
-    if(v.pdf?.size){if(v.pdf.size>1e7||v.pdf.type!=='application/pdf'){alert('請選 10MB 以內的 PDF');return}card.pdf=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(v.pdf)});card.pdfName=v.pdf.name}if(edit?.info!=null){const was=t.info[edit.info].title;t.days.flat().forEach(a=>{if(a.ref===was)a.ref=card.title});t.info[edit.info]=card}else t.info.push(card)}
-  edit=null;render();await save();
-});
-app.addEventListener('change',async e=>{
-  const el=e.target;
-  try{
-    if(el.id==='planPdf'&&el.files[0]){
-      const t=trips[cur],found=parsePlan(await readPdf(el.files[0]));
-      if(!found.length){alert('讀不到行程。PDF 需是可選取文字的檔案，且有「第1天」和「09:00 地點」這類格式');el.value='';return}
-      const days=Math.max(...found.map(f=>f.day))+1;
-      if(!confirm(`找到 ${found.length} 個活動（共 ${days} 天），例如「${found[0].time} ${found[0].title}」。加入這個旅程？`)){el.value='';return}
-      while(t.days.length<days)t.days.push([]);
-      for(const f of found){const list=t.days[f.day];if(!list.some(a=>a.time===f.time&&a.title===f.title))list.push({time:f.time,title:f.title,place:'',note:'',cost:0,cat:guess(f.title)||'其他',img:''})}
-      t.days.forEach(d=>d.sort((x,y)=>x.time.localeCompare(y.time)));
-    }
-    else if(el.id==='title')look.title=el.value.trim();
-    else if(el.id==='theme')look.theme=el.value;
-    else if(el.id==='fit')look.fit=el.value;
-    else if(el.id==='cover'&&el.files[0])cover=await shrink(el.files[0],2200,.85);
-    else if(el.id==='file'&&el.files[0]){
-      const d=JSON.parse(await el.files[0].text()),list=fix(Array.isArray(d)?d:d.trips);
-      if(!confirm('匯入會取代目前資料，確定？'))return;
-      trips=list;cur=null;if(!Array.isArray(d)){cover=d.cover||'';look=d.look||{}}
-    }else return;
-  }catch(err){alert('檔案無法讀取');return}
-  render();await save();
-});
-load();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
-</script>
+<section id="d2">
+<h2>Day 2｜1/25 (一)：高速船到津 → 一升びん午餐 → VISON 溫泉</h2>
+<div class="stay">🏨 住宿：VISON（旅籠 / 飯店）</div>
+<ul>
+<li><b>07:15–07:30</b> 退房步行至中部機場港櫃檯，出示預約編號 <b>2701019396</b> 與手機近鐵周遊券享8折現場付款取票（成人3名）。</li>
+<li><b>08:00–09:20</b> 搭定檢代駛船班「Red Bird」至津港（09:00 抵達），09:07 轉三重交通接駁巴士（35系統，250日圓）至「津站東口」。</li>
+<li><b>09:22–09:57</b> 於津站近鐵窗口購買 <b>1/28 賢島→名古屋特急券</b>，搭 09:40 近鐵特急前往「松阪站」（09:57 抵達）。</li>
+<li><b>10:00–12:30</b> 松阪站先寄放隨身包/登機箱（寄物櫃或南口旁松阪市觀光情報中心）；11:00 午餐吃 <b>一升びん 宮町店</b>（松阪牛燒肉）<a class="map" href="https://google.com" target="_blank">地圖</a>。</li>
+<li><b>12:30–21:00</b> 回松阪站取包，搭 <b>13:20 三重交通路線巴士</b>往 VISON（14:02 抵達，順便拍站牌回程時刻表）<a class="map" href="https://google.com" target="_blank">地圖</a>。入住後逛和維森、甜品村、產直市場，傍晚泡 <b>本草湯</b> 藥草溫泉。</li>
+</ul>
+</section>
+
+<section id="d3">
+<h2>Day 3｜1/26 (二)：VISON 巴士回松阪 → 七越茶屋 → 伊勢神宮內宮</h2>
+<div class="stay">🏨 住宿：鳥羽 戶田家</div>
+<ul>
+<li><b>10:23–11:55</b> 退房搭三重交通「松阪・VISON線」回松阪站南口（11:06 抵達，次班 11:00）；刷周遊券搭 <b>11:20 近鐵急行</b>直達「鳥羽站」。</li>
+<li><b>12:00–13:30</b> 步行至 <b>鳥羽 戶田家</b> 寄放隨身包；12:20 步行5分鐘吃 <b>七越茶屋</b>（週二正常營業，招牌伊勢烏龍麵、冬季牡蠣烏龍麵）<a class="map" href="https://google.com" target="_blank">地圖</a>。</li>
+<li><b>13:35–17:00</b> 搭近鐵至五十鈴川站轉三重交通巴士（51系統）參拜 <b>伊勢神宮 內宮</b>、逛 <b>おかげ横丁（托福橫丁）</b><a class="map" href="https://google.com" target="_blank">地圖</a>。</li>
+<li><b>17:30–21:00</b> 返回鳥羽入住戶田家，享用溫泉會席料理與館內湯屋。</li>
+</ul>
+</section>
+
+<section id="d4">
+<h2>Day 4｜1/27 (三)：水水獺公園 → 鳥羽水族館 → 鳥羽1番街 → 賢島溫泉</h2>
+<div class="stay">🏨 住宿：賢島寶生苑</div>
+<ul>
+<li><b>09:30–13:30</b> 退房寄放隨身包，步行至鳥羽站旁 <b>ミジュマル公園（水水獺公園）</b>拍照；10:15 參觀 <b>鳥羽水族館</b>（出示近鐵周遊券享門票折扣）<a class="map" href="https://google.com" target="_blank">地圖</a>。</li>
+<li><b>13:30–14:35 午餐</b>：<b>鳥羽1番街</b>（及鄰近鳥羽 Marche）享用伊勢海鮮午餐並取回隨身包。</li>
+<li><b>15:00–21:00</b> 搭近鐵志摩線至終點「賢島站」，轉乘 <b>賢島寶生苑</b> 免費接駁車（約3分），享受英虞灣海景庭園露天溫泉與夕陽晚餐<a class="map" href="https://google.com" target="_blank">地圖</a>。</li>
+</ul>
+</section>
+
+<section id="d5">
+<h2>Day 5｜1/28 (四)：賢島 → 金山放包 → 榮剪髮・PARCO吉伊卡哇 → さもん</h2>
+<div class="stay">🏨 住宿：Comfort Hotel 名古屋金山（連住7晚）</div>
+<ul>
+<li><b>09:00–12:25</b> 搭飯店接駁車至賢島站，搭 <b>09:30 已劃位近鐵特急</b>直達「近鐵名古屋站」（11:37 抵達）；轉 JR/名鐵至「金山站」，至 Comfort Hotel 名古屋金山寄包並確認大行李已送達。</li>
+<li><b>12:30–15:30</b> 搭地鐵名城線至「榮站」吃輕食午餐；<b>13:30–15:30 榮商圈剪髮（預約 13:30）</b>。</li>
+<li><b>15:30–18:45</b> 主攻 <b>名古屋 PARCO</b>（東館 3F 吉伊卡哇樂園 ちいかわらんど ＋ 西館 7F ちいかわラーメン 豚）<a class="map" href="https://google.com" target="_blank">地圖</a>。</li>
+<li><b>19:00–21:00 晚餐</b>：回金山站吃 <b>鶏だしおでん さもん 金山小町店（建議訂位）</b><a class="map" href="https://google.com" target="_blank">地圖</a>，飯後回飯店領行李入住。</li>
+</ul>
+</section>
+
+<section id="d6">
+<h2>Day 6｜1/29 (五)：長島 Outlet → 湯あみの島 → 風来坊（*小妹子赴東京）</h2>
+<div class="stay">🏨 住宿：Comfort Hotel 名古屋金山</div>
+<ul>
+<li><b>09:15–10:30</b> 飯店旁 TULLY'S COFFEE 金山駅南口店買咖啡 → 搭車至名古屋轉近鐵急行至桑名站（周遊券最後一天），轉三重交通巴士至長島溫泉。</li>
+<li><b>10:30–19:00</b> 逛 <b>三井 OUTLET PARK 爵士之夢長島</b>（或隔壁長島溫泉樂園）<a class="map" href="https://google.com" target="_blank">地圖</a>；16:30 至隔壁 <b>長島溫泉 湯あみの島</b> 泡大型庭園露天溫泉。</li>
+<li><b>19:30–22:00</b> 搭名鐵直達高速巴士回名鐵巴士中心轉車回金山；20:45 晚餐吃 <b>風来坊 金山店</b>（手羽先炸雞翅）<a class="map" href="https://google.com" target="_blank">地圖</a>。（※小妹子今晚宿東京，大行李留置金山飯店）</li>
+</ul>
+</section>
+
+<section id="d7">
+<h2>Day 7｜1/30 (六)：國寶犬山城 → 肉兵衛本店 → 城下町 → 大須わだ福</h2>
+<div class="stay">🏨 住宿：Comfort Hotel 名古屋金山（*晚間與小妹子會合）</div>
+<ul>
+<li><b>09:00–11:45</b> TULLY'S 金山駅南口店買咖啡 → 搭名鐵犬山線直達犬山遊園站/犬山站；登頂國寶 <b>犬山城</b>、參拜三光稻荷神社<a class="map" href="https://google.com" target="_blank">地圖</a>。</li>
+<li><b>11:45–15:30 午餐</b>：<b>肉兵衛本店</b>（犬山城下町｜A5飛驒牛壽喜燒＋現煮釜炊白飯，11:00–17:00）<a class="map" href="https://google.com" target="_blank">地圖</a>；飯後漫步城下町吃醬油烤糰子。</li>
+<li><b>16:00–19:30 晚餐</b>：返名古屋大須商圈逛模型公仔店；晚餐吃 <b>大須とんかつ わだ福</b>（厚切炸豬排＆羽釜飯，無預約制）<a class="map" href="https://google.com" target="_blank">地圖</a>，晚間回金山飯店與小妹子會合。</li>
+</ul>
+</section>
+<section id="d8">
+<h2>Day 8｜1/31 (日)：搶艾許泡芙 → 則武之森（或鈴鹿）→ 一番賞 → 焼肉神宮</h2>
+<div class="stay">🏨 住宿：Comfort Hotel 名古屋金山</div>
+<ul>
+<li><b>09:20–16:15【主方案】</b> 09:40 排隊 JR 名古屋高島屋 1F 艾許奶油搶限量泡芙 → 步行至 <b>則武之森</b> → <b>AEON MALL 則武新町</b> 午餐與蔦屋書店巨大書牆<a class="map" href="https://google.com" target="_blank">地圖</a>。</li>
+<li><b>08:45–16:00【預備方案】</b> 名古屋站搭近鐵急行至白子站轉三重交通巴士，前往 <b>鈴鹿賽車場樂園</b> 一日遊<a class="map" href="https://google.com" target="_blank">地圖</a>。</li>
+<li><b>16:30–18:45【傍晚匯合】</b> Bic Camera 名站西店別館 6F <b>一番賞官方商店名古屋站前店</b> → 順逛 BOOKOFF PLUS 名古屋駅西店 → TULLY'S JR名古屋駅太閤通口店喝咖啡。</li>
+<li><b>19:00–21:00 晚餐</b>：回金山站吃 <b>焼肉神宮 金山別邸（建議訂位）</b>黑毛和牛與牛舌<a class="map" href="https://google.com" target="_blank">地圖</a>。</li>
+</ul>
+</section>
+
+<section id="d9">
+<h2>Day 9｜2/1 (一)：久屋大通公園 → 中日ビル丸明飛驒牛 → 一番賞巨蛋 → Nepali Chulo</h2>
+<div class="stay">🏨 住宿：Comfort Hotel 名古屋金山</div>
+<ul>
+<li><b>10:30–12:00</b> 睡到自然醒，搭地鐵至榮站漫步 Rayard Hisaya-odori Park 拍 <b>MIRAI TOWER</b><a class="map" href="https://google.com" target="_blank">地圖</a>。</li>
+<li><b>12:00–15:15 午餐</b>：<b>中日ビル（中日大廈）3F 飛騨牛燒肉 丸明 中日ビル店（建議訂位）</b>→ 逛物產館 → TULLY'S 中日ビル店下午茶<a class="map" href="https://google.com" target="_blank">地圖</a>。</li>
+<li><b>15:15–18:30</b> 搭地鐵名城線至「ナゴヤドーム前矢田站」，逛 <b>AEON Mall 名古屋巨蛋前店 3F 一番賞官方商店</b>（或留守榮商圈）。</li>
+<li><b>19:00–20:30 晚餐</b>：返回金山站吃 <b>Nepali Chulo</b>（道地尼泊爾咖哩與炭烤饢餅）<a class="map" href="https://google.com" target="_blank">地圖</a>。</li>
+</ul>
+</section>
+
+<section id="d10">
+<h2>Day 10｜2/2 (二)：熱田神宮 → 炭焼うな富士 → BOOKOFF 榮店 → 大須（すゞ家）</h2>
+<div class="stay">🏨 住宿：Comfort Hotel 名古屋金山</div>
+<ul>
+<li><b>09:00–10:45</b> 金山搭名鐵至神宮前站參拜 <b>熱田神宮</b><a class="map" href="https://google.com" target="_blank">地圖</a>。</li>
+<li><b>10:50–13:00 午餐</b>：搭地鐵名城線至榮站直通 HAERA，11:30 吃 <b>炭焼うな富士 栄HAERA店（4F，建議官網訂位）</b><a class="map" href="https://google.com" target="_blank">地圖</a>。</li>
+<li><b>13:00–17:30</b> 步行至對面 SKYLE 百貨 8F 逛超大型二手店 <b>BOOKOFF SUPER BAZAAR 栄スカイル店（可免稅）</b>；14:30 向南散步至大須商圈（Mandarake、駿河屋）與人氣烘焙咖啡 <b>IEN Bake house</b>。</li>
+<li><b>17:45–19:15 晚餐</b>：<b>すゞ家 赤門店</b>（老牌洋食炸豬排，週二正常營業、避開週三公休）<a class="map" href="https://google.com" target="_blank">地圖</a>。</li>
+</ul>
+</section>
+
+<section id="d11">
+<h2>Day 11｜2/3 (三)：10:00 開門衝艾許奶油泡芙 → エリックサウス 金山咖哩</h2>
+<div class="stay">🏨 住宿：Comfort Hotel 名古屋金山</div>
+<ul>
+<li><b>09:05–12:45</b> TULLY'S 金山駅南口店買熱飲 → 09:40 排隊 JR 名古屋高島屋 1F，<b>10:00 開門第一波搶購艾許奶油（ÉCHIRÉ）限量泡芙與現烤費南雪</b>；逛高島屋地下街伴手禮（坂角總本舗蝦餅等），彈性補逛 PARCO 或中日ビル。</li>
+<li><b>13:00–14:15 午餐</b>：返回金山站 µPLAT 金山 2F 吃 <b>エリックサウス 金山 カレー＆ビリヤニセンター</b>（南印度咖哩與 Biryani）<a class="map" href="https://google.com" target="_blank">地圖</a>，回飯店整理打包。</li>
+<li><b>16:00–20:30 選配</b>：名鐵巴士中心搭直達巴士去 <b>なばなの里</b> 看冬季點燈；晚餐於金山或市區選前幾日未吃過之不同店家（絕不重複）。</li>
+</ul>
+</section>
+
+<section id="d12">
+<h2>Day 12｜2/4 (四)：早鳥出發 → 機場推車寄行李 → 常滑散步道 → CX531 返台</h2>
+<div class="stay">✈️ 回程日（國泰航空 CX531 16:40 起飛 → 19:10 抵達台北 T1）</div>
+<ul>
+<li><b>09:15–10:15</b> 退房搭名鐵至中部國際機場站 → 第1航廈 3F 行李暫存服務處以 <b>「推車計費（880日圓/車，僅收現金）」</b>寄放行李。</li>
+<li><b>10:20–13:15</b> 搭名鐵往返常滑站（1站3分鐘），漫步 <b>常滑陶瓷散步道</b>、拍巨大招財貓「守護貓常滑（とこにゃん）」並吃午餐<a class="map" href="https://google.com" target="_blank">地圖</a>。</li>
+<li><b>13:20–15:40</b> 返回機場 3F 領回推車行李，至國泰航空櫃檯辦理 CX531 登機報到與託運；14:15 連通道逛免費 <b>FLIGHT OF DREAMS 波音 787 航空館</b> → 回第1航廈 TULLY'S 喝咖啡、4F 買伴手禮 → 15:40 進安檢出境。</li>
+<li><b>16:40–19:10</b> 搭乘國泰航空 CX531 返回台北桃園機場（TPE）第1航廈。</li>
+</ul>
+</section>
+
+<section id="tokyo" style="background:#fdf2f8;border-left:5px solid #db2777">
+<h2 style="color:#9d174d;border:none;padding:0">🎤 特別備註：小妹子東京追星＋逛街兩日支線（1/29 五 ～ 1/30 六）</h2>
+<ul>
+<li><b>行李配置</b>：大行李留置 Comfort Hotel 名古屋金山，僅背輕便過夜包／應援包北上。</li>
+<li><b>1/29 (五)</b>：11:30–13:00 名古屋站搭東海道新幹線「のぞみ」至東京 → 住宿點放包 → 轉臨海線／百合海鷗號至 <b>SGCホール有明</b> → 17:30 開場 / 19:00 開演 <b>CUTIE STREET 桜庭遥花生誕祭 2027</b> → 東京住宿。</li>
+<li><b>1/30 (六)</b>：白天東京自由逛街（原宿竹下通、澀谷、秋葉原或東京站一番街）→ 18:00–20:30 東京站／品川站搭新幹線「のぞみ」返回名古屋，回金山飯店與小老弟會合。</li>
+</ul>
+</section>
+
+<style>
+.zoom-btn{display:inline-block;margin-top:6px;background:#d97706;color:#fff;text-decoration:none;font-size:.8rem;font-weight:700;padding:5px 12px;border-radius:6px}
+.jp-modal{display:none;position:fixed;inset:0;background:rgba(15,23,42,.92);z-index:999;align-items:center;justify-content:center;padding:20px}
+.jp-modal:target{display:flex}
+.jp-box-big{background:#fff;color:#000;border-radius:16px;padding:28px 22px;max-width:540px;width:100%;text-align:center;box-shadow:0 10px 25px rgba(0,0,0,.5)}
+.jp-box-big .tag{font-size:.85rem;color:#b45309;font-weight:700;margin-bottom:10px}
+.jp-box-big .big-txt{font-size:1.55rem;font-weight:800;line-height:1.45;margin-bottom:14px;color:#0f172a}
+.jp-box-big .sub-txt{font-size:.9rem;color:#64748b;margin-bottom:20px}
+.close-btn{display:inline-block;background:#1e3a5f;color:#fff;text-decoration:none;font-size:1rem;font-weight:700;padding:10px 28px;border-radius:8px}
+</style>
+
+<section id="jp">
+<h2>🗣️ 現場溝通日文大字卡（點擊按鈕可全螢幕放大）</h2>
+
+<div class="jp">
+<strong>1/24 晚｜中部機場康福特飯店寄黑貓宅急便</strong>
+<span>すみません、この荷物を「1月28日の午前中」着指定で、コンフォートホテル名古屋金山まで宅急便で送りたいです。</span>
+不好意思，我想用宅急便把這件行李寄到「Comfort Hotel 名古屋金山」，指定「1月28日上午」送達。<br>
+<a class="zoom-btn" href="#jp-1">🔍 點擊全螢幕放大</a>
+</div>
+
+<div class="jp">
+<strong>1/25 早 07:30｜機場高速船櫃檯出示預約 + 近鐵周遊券享8折</strong>
+<span>予約番号「2701019396」のCHENです。大人3名、8:00発の津行きです。近鉄レールパスを持っていますので、割引をお願いします。</span>
+我是預約編號 2701019396 的 CHEN，大人3位，搭 8:00 往津的船班。我們有近鐵周遊券，請幫我們打折。<br>
+<a class="zoom-btn" href="#jp-2">🔍 點擊全螢幕放大</a>
+</div>
+
+<div class="jp">
+<strong>1/25 早 09:22｜津站近鐵窗口劃位 1/28 特急券</strong>
+<span>1月28日の9時30分発、賢島から近鉄名古屋までの特急券を大人3名分お願いします。（近鉄レールパスを利用します）</span>
+請給我 1月28日 9:30 出發，從賢島到近鐵名古屋的特急券大人3張。（我們使用近鐵周遊券）<br>
+<a class="zoom-btn" href="#jp-3">🔍 點擊全螢幕放大</a>
+</div>
+
+<div class="jp">
+<strong>2/4 早 09:15｜中部機場第1航廈 3F 推車計費寄行李</strong>
+<span>カート単位の手荷物一時預かり（880円）を利用したいです。13時30分頃に戻ります。</span>
+我想使用以推車計費的行李暫存服務（880日圓），大約 13:30 會回來領取。<br>
+<a class="zoom-btn" href="#jp-4">🔍 點擊全螢幕放大</a>
+</div>
+</section>
+
+<!-- 全螢幕放大彈窗區 -->
+<div id="jp-1" class="jp-modal">
+<div class="jp-box-big">
+<div class="tag">1/24 晚｜黑貓宅急便寄送大行李</div>
+<div class="big-txt">すみません、この荷物を「1月28日の午前中」着指定で、コンフォートホテル名古屋金山まで宅急便で送りたいです。</div>
+<div class="sub-txt">我想把這件行李寄到「Comfort Hotel 名古屋金山」，指定「1月28日上午」送達。</div>
+<a class="close-btn" href="#jp">✕ 關閉放大</a>
+</div>
+</div>
+
+<div id="jp-2" class="jp-modal">
+<div class="jp-box-big">
+<div class="tag">1/25 早 07:30｜高速船取票＋近鐵周遊券8折</div>
+<div class="big-txt">予約番号「2701019396」のCHENです。大人3名、8:00発の津行きです。近鉄レールパスを持っていますので、割引をお願いします。</div>
+<div class="sub-txt">預約編號 2701019396（CHEN），大人3名，8:00 往津。持近鐵周遊券請協助折價。</div>
+<a class="close-btn" href="#jp">✕ 關閉放大</a>
+</div>
+</div>
+
+<div id="jp-3" class="jp-modal">
+<div class="jp-box-big">
+<div class="tag">1/25 早 09:22｜津站劃位 1/28 特急券</div>
+<div class="big-txt">1月28日の9時30分発、賢島から近鉄名古屋までの特急券を大人3名分お願いします。（近鉄レールパスを利用します）</div>
+<div class="sub-txt">請給我 1月28日 9:30 賢島到近鐵名古屋的特急券大人3張。（使用近鐵周遊券）</div>
+<a class="close-btn" href="#jp">✕ 關閉放大</a>
+</div>
+</div>
+
+<div id="jp-4" class="jp-modal">
+<div class="jp-box-big">
+<div class="tag">2/4 早 09:15｜機場 3F 推車計費寄行李</div>
+<div class="big-txt">カート単位の手荷物一時預かり（880円）を利用したいです。13時30分頃に戻ります。</div>
+<div class="sub-txt">我想使用以推車計費的行李暫存服務（880日圓），大約 13:30 回來領取。</div>
+<a class="close-btn" href="#jp">✕ 關閉放大</a>
+</div>
+</div>
+
+</main>
 </body>
 </html>
+<section id="emergency" style="border-top:4px solid #dc2626">
+<h2 style="color:#dc2626;border-left-color:#dc2626">🛂 入境登錄・2026/11/1 退稅新制・緊急聯絡</h2>
+
+<div class="jp" style="background:#eff6ff;border-color:#bfdbfe">
+<strong style="color:#1d4ed8">📱 Visit Japan Web（入境手續登錄）</strong>
+出發前請完成入境審查、海關申報與免稅 QR Code 登錄。<br>
+<a class="map" style="background:#1d4ed8;margin:6px 0 0;padding:4px 10px" href="https://www.vjw.digital.go.jp/main/#/vjwplo001" target="_blank">🔗 開啟 Visit Japan Web 登入頁</a>
+</div>
+
+<div class="jp" style="background:#fffbeb;border-color:#fde68a">
+<strong style="color:#b45309">💴 日本退稅新制（2026/11/1 起實施）</strong>
+<ul style="margin:4px 0 0;padding-left:18px;font-size:.85rem">
+<li><b>先付後退</b>：2026/11/1 起，結帳先付「含稅價」，出境時辦理退稅。</li>
+<li><b>門檻與期限</b>：同店同日未稅滿 <b>5,000 日圓</b>；購買後 <b>90 天內</b>出境。</li>
+<li><b style="color:#dc2626">⚠️ 重要動線：託運行李「之前」先完成海關確認</b>（2/4 回程在中部機場第1航廈辦理國泰航空託運前，務必先完成海關確認）。</li>
+</ul>
+</div>
+
+<h3 style="font-size:.92rem;color:#0f172a;margin:12px 0 4px">🆘 緊急聯絡（在當地撥打｜點擊號碼可撥出）</h3>
+<table>
+<tr><th>單位 / 地區</th><th>緊急聯絡電話</th></tr>
+<tr><td><b>日本警察</b></td><td><a href="tel:110" style="color:#dc2626;font-weight:700;text-decoration:none">110</a></td></tr>
+<tr><td><b>火警・救護車</b></td><td><a href="tel:119" style="color:#dc2626;font-weight:700;text-decoration:none">119</a></td></tr>
+<tr><td><b>大阪（關西、中部、中四國）</b><br><span style="font-size:.74rem;color:#64748b">※名古屋、三重縣適用此區</span></td><td><a href="tel:090-8794-4568" style="color:#1e3a5f;font-weight:700;text-decoration:none">090-8794-4568</a></td></tr>
+<tr><td><b>東京（關東、東北等）</b><br><span style="font-size:.74rem;color:#64748b">※小妹子東京支線適用此區</span></td><td><a href="tel:080-1009-7179" style="color:#1e3a5f;font-weight:700;text-decoration:none">080-1009-7179</a></td></tr>
+<tr><td><b>東京 備用</b></td><td><a href="tel:080-1009-7436" style="color:#1e3a5f;font-weight:700;text-decoration:none">080-1009-7436</a></td></tr>
+<tr><td><b>橫濱（神奈川、靜岡）</b></td><td><a href="tel:090-3211-7576" style="color:#1e3a5f;font-weight:700;text-decoration:none">090-3211-7576</a></td></tr>
+<tr><td><b>福岡（九州、山口）</b></td><td><a href="tel:090-1922-9740" style="color:#1e3a5f;font-weight:700;text-decoration:none">090-1922-9740</a></td></tr>
+<tr><td><b>札幌（北海道）</b></td><td><a href="tel:080-1460-2568" style="color:#1e3a5f;font-weight:700;text-decoration:none">080-1460-2568</a></td></tr>
+<tr><td><b>那霸（沖繩）</b></td><td><a href="tel:080-8056-0122" style="color:#1e3a5f;font-weight:700;text-decoration:none">080-8056-0122</a></td></tr>
+<tr><td><b>外交部緊急聯絡中心</b></td><td><a href="tel:+886-800-085-095" style="color:#1e3a5f;font-weight:700;text-decoration:none">+886-800-085-095</a></td></tr>
+</table>
+<p style="font-size:.75rem;color:#64748b;margin-top:8px">※ 依你所在地區撥打對應的辦事處。代表處急難電話限重大緊急事件。資料查詢日 2026/12/26，出發前請再確認。</p>
+</section>
